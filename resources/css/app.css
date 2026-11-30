@@ -9,8 +9,9 @@
 
 :root {
   --sans:
-    'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Ubuntu, 'Noto Sans', Arial,
+    'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Ubuntu, 'Noto Sans', Arial,
     sans-serif;
+  --hand: 'Caveat', cursive;
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
   --serif: var(--sans);
 
@@ -1270,6 +1271,380 @@ td a:not(.btn):hover {
   color: var(--muted);
   margin-bottom: 14px;
 }
+.lp-caveat {
+  font-family: var(--hand);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--o-action);
+  line-height: 1.2;
+}
+.lp-caveat--inline {
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+/* Hero centré façon Odoo + Startup */
+.lp-odoo-hero {
+  padding: 58px 0 64px;
+  background:
+    radial-gradient(900px 380px at 50% 0%, color-mix(in oklab, var(--line) 65%, transparent), transparent 72%),
+    var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.lp-odoo-hero__center {
+  max-width: 860px;
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.lp-startup-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-bottom: 24px;
+}
+.lp-startup-badge__tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--o-brand);
+  color: var(--brand-fg);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.lp-odoo-title {
+  font-size: clamp(34px, 4.8vw, 56px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.lp-highlight {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.lp-highlight__svg {
+  position: absolute;
+  left: -2%;
+  bottom: -10px;
+  width: 104%;
+  height: 16px;
+  color: #f59e0b;
+  pointer-events: none;
+}
+.lp-odoo-sub {
+  margin-top: 24px;
+  font-size: 17.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 62ch;
+}
+.lp-odoo-cta-wrap {
+  position: relative;
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.lp-btn-lg {
+  height: 44px;
+  padding: 0 22px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.lp-handnote {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--hand);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--o-action);
+  transform: rotate(-1.5deg);
+}
+.lp-handnote__arrow {
+  width: 44px;
+  height: 32px;
+}
+
+/* Preuve sociale fondateurs */
+.lp-founders {
+  margin-top: 28px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.lp-founders__avatars {
+  display: flex;
+}
+.lp-founders__avatars img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--card);
+  margin-left: -8px;
+}
+.lp-founders__avatars img:first-child {
+  margin-left: 0;
+}
+.lp-founders p {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Dock d'applications façon Odoo */
+.lp-appdock {
+  margin-top: 48px;
+  padding: 28px 28px 32px;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-md);
+}
+.lp-appdock__note {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.lp-appdock__grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+.lp-apptile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 18px 12px 16px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+.lp-apptile:hover {
+  transform: translateY(-4px);
+  border-color: var(--line-2);
+  box-shadow: var(--shadow-md);
+}
+.lp-apptile__icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lp-apptile:hover .lp-apptile__icon {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+/* ==========================================================================
+   Animations d'ouverture & de défilement (home.edge)
+   ========================================================================== */
+@keyframes lpFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes lpTileIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes lpPopNote {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) rotate(-6deg) scale(0.9);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) rotate(-0.5deg) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(-1.5deg) scale(1);
+  }
+}
+
+@keyframes lpDrawStroke {
+  from {
+    stroke-dashoffset: 340;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes lpFloatSlow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.lp-anim-up {
+  opacity: 0;
+  animation: lpFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+
+.lp-anim-pop {
+  opacity: 0;
+  animation: lpPopNote 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--d, 480ms);
+}
+
+.lp-anim-tile {
+  opacity: 0;
+  animation: lpTileIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(520ms + var(--i, 0) * 55ms);
+}
+
+.lp-draw-stroke {
+  stroke-dasharray: 340;
+  stroke-dashoffset: 340;
+  animation: lpDrawStroke 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
+}
+
+.lp-handnote__arrow {
+  animation: lpFloatSlow 3.2s ease-in-out 1.4s infinite;
+}
+
+.lp-reveal {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0ms);
+}
+
+.lp-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.lp-apptile strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.lp-apptile small {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Bandeau vélocité startup */
+.lp-velocity {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.lp-velocity__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lp-velocity__item strong {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.lp-velocity__item span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Comparatif Avant / Avec Mirador */
+.lp-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.lp-compare__col {
+  border-radius: 10px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.lp-compare__col--new {
+  background: var(--card);
+  border: 2px solid var(--o-brand);
+  box-shadow: var(--shadow-md);
+}
+.lp-compare__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.lp-compare__head h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.lp-compare__col ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.lp-compare__col li strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.lp-compare__col li span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.lp-cta__box--centered {
+  flex-direction: column;
+  text-align: center;
+  justify-content: center;
+  padding: 44px 36px;
+}
 .lp-hero {
   padding: 56px 0 68px;
   background: var(--card);
@@ -1803,8 +2178,15 @@ td a:not(.btn):hover {
   }
   .lp-hero__grid,
   .lp-story,
-  .lp-bento__card--wide {
+  .lp-bento__card--wide,
+  .lp-compare {
     grid-template-columns: 1fr;
+  }
+  .lp-appdock__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lp-velocity {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .lp-story--reverse .lp-story__media {
     order: 0;
@@ -1893,8 +2275,18 @@ td a:not(.btn):hover {
   .erp-grid--3,
   .lp-bento,
   .lp-collage__bottom,
-  .lp-roles {
+  .lp-roles,
+  .lp-velocity {
     grid-template-columns: 1fr;
+  }
+  .lp-appdock {
+    padding: 18px 14px 22px;
+  }
+  .lp-appdock__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lp-highlight {
+    white-space: normal;
   }
   .erp-kpi-grid {
     grid-template-columns: 1fr;
