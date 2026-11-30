@@ -1,0 +1,20 @@
+@layouts.marketing()
+  <div class="home">
+    <article class="prose-card">
+      <div class="pc-top">
+        <span class="pc-status tag" style="color: var(--warn);">
+          <span class="dot"></span>
+          Erreur 404
+        </span>
+      </div>
+      <div class="pc-lead"><span>Page introuvable.</span> <em>Cette adresse n'existe pas ou a été déplacée.</em></div>
+      <p class="pc-para">Vérifiez l'URL saisie ou retournez au tableau de bord.</p>
+      <div style="margin-top: 22px;">
+        @link({ route: 'dashboard', class: 'btn btn--primary' })
+          @svg('lucide:arrow-left', { width: 15, height: 15 })
+          Retour au tableau de bord
+        @end
+      </div>
+    </article>
+  </div>
+@end

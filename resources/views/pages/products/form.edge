@@ -1,0 +1,173 @@
+@let(isEdit = Boolean(product))
+@let(currentUnit = old('unit', product?.unit ?? 'unité'))
+@let(baseUnits = ['unité', 'pièce', 'heure', 'jour', 'forfait', 'mois', 'kg', 'litre', 'mètre', 'm²', 'carton', 'boîte', 'lot'])
+@let(unitOptions = baseUnits.includes(currentUnit) ? baseUnits : [currentUnit, ...baseUnits])
+@let(currentVat = Number(old('vatRate', product?.vatRate ?? settings.defaultVatRate)))
+@let(baseVats = [0, 5, 10, 18, 19, 20])
+@let(vatOptions = baseVats.includes(currentVat) ? baseVats : [...baseVats, currentVat].sort((a, b) => a - b))
+@let(currentActive = String(old('isActive', (isEdit ? product.isActive : true) ? '1' : '0')))
+@layouts.app({ title: isEdit ? `Modifier ${product.name}` : 'Nouvel article' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">
+          {{
+            isEdit
+              ? `Modifier ${product.sku} · ${product.name}`
+              : 'Nouvel article'
+          }}
+        </h1>
+        <p class="erp-header__subtitle">
+          Définissez les tarifs HT, le taux de TVA et le suivi de stock.
+        </p>
+      </div>
+      <a href="{{ route('products.index') }}" class="btn btn--secondary btn--sm">
+        @svg('lucide:arrow-left', { width: 14, height: 14 })
+        Retour au catalogue
+      </a>
+    </div>
+
+    <div class="erp-card">
+      @form({
+        route: isEdit ? 'products.update' : 'products.store',
+        params: isEdit ? { id: product.id } : undefined,
+        method: 'POST',
+        class: 'form',
+        'x-data': `{ type: '${old('type', product?.type ?? 'product')}' }`,
+      })
+        <div class="erp-grid">
+          @field.root({ name: 'sku' })
+            @!field.label({ text: 'Référence (SKU)' })
+            @!input.control({
+              value: old('sku', product?.sku ?? ''),
+              placeholder: 'PRD-001',
+              required: true,
+            })
+            @!field.error()
+          @end
+          @field.root({ name: 'type' })
+            @!field.label({ text: 'Type' })
+            <select name="type" class="input" x-model="type" required>
+              @each(t in types)
+                <option
+                  value="{{ t }}"
+                  {{ old('type', product?.type ?? 'product') === t ? 'selected' : '' }}
+                >
+                  {{ typeLabels[t] }}
+                </option>
+              @end
+            </select>
+            @!field.error()
+          @end
+          @field.root({ name: 'name' })
+            @!field.label({ text: 'Désignation' })
+            @!input.control({ value: old('name', product?.name ?? ''), required: true })
+            @!field.error()
+          @end
+          @field.root({ name: 'unit' })
+            @!field.label({ text: 'Unité de mesure' })
+            <select name="unit" class="input" required>
+              @each(u in unitOptions)
+                <option value="{{ u }}" {{ currentUnit === u ? 'selected' : '' }}>
+                  {{ u }}
+                </option>
+              @end
+            </select>
+            @!field.error()
+          @end
+          @field.root({ name: 'unitPrice' })
+            @!field.label({ text: `Prix de vente HT (${settings.currency})` })
+            @!input.control({
+              type: 'number',
+              min: 0,
+              value: old('unitPrice', product?.unitPrice ?? 0),
+              required: true,
+            })
+            @!field.error()
+          @end
+          @field.root({ name: 'costPrice' })
+            @!field.label({ text: `Coût d'achat HT (${settings.currency})` })
+            @!input.control({
+              type: 'number',
+              min: 0,
+              value: old('costPrice', product?.costPrice ?? 0),
+              required: true,
+            })
+            @!field.error()
+          @end
+          @field.root({ name: 'vatRate' })
+            @!field.label({ text: 'Taux de TVA (%)' })
+            <select name="vatRate" class="input" required>
+              @each(rate in vatOptions)
+                <option value="{{ rate }}" {{ currentVat === rate ? 'selected' : '' }}>
+                  {{ rate }} % {{ rate === 0 ? '(Exonéré)' : '' }}
+                </option>
+              @end
+            </select>
+            @!field.error()
+          @end
+          @if(!isEdit)
+            <div x-show="type === 'product'">
+              @field.root({ name: 'stockQuantity' })
+                @!field.label({ text: 'Stock initial' })
+                @!input.control({
+                  type: 'number',
+                  min: 0,
+                  value: old('stockQuantity', 0),
+                })
+                @!field.error()
+              @end
+            </div>
+          @end
+
+          <div x-show="type === 'product'">
+            @field.root({ name: 'stockAlertThreshold' })
+              @!field.label({ text: "Seuil d'alerte stock" })
+              @!input.control({
+                type: 'number',
+                min: 0,
+                value: old(
+                  'stockAlertThreshold',
+                  product?.stockAlertThreshold ?? 5,
+                ),
+              })
+              @!field.error()
+            @end
+          </div>
+
+          @field.root({ name: 'isActive' })
+            @!field.label({ text: "Statut de l'article" })
+            <select name="isActive" class="input">
+              <option value="1" {{ currentActive === '1' || currentActive === 'true' ? 'selected' : '' }}>
+                Actif (disponible à la vente)
+              </option>
+              <option value="0" {{ currentActive === '0' || currentActive === 'false' ? 'selected' : '' }}>
+                Inactif (archivé)
+              </option>
+            </select>
+            @!field.error()
+          @end
+        </div>
+
+        <div style="margin-top: 16px;">
+          @field.root({ name: 'description' })
+            @!field.label({ text: 'Description' })
+            @!textarea.control({
+              value: old('description', product?.description ?? ''),
+              rows: 3,
+            })
+            @!field.error()
+          @end
+        </div>
+
+        <div class="erp-form-actions">
+          <a href="{{ route('products.index') }}" class="btn btn--secondary">Annuler</a>
+          <button type="submit" class="btn btn--primary">
+            @svg('lucide:save', { width: 15, height: 15 })
+            {{ isEdit ? 'Enregistrer' : "Créer l'article" }}
+          </button>
+        </div>
+      @end
+    </div>
+  @end
+@end

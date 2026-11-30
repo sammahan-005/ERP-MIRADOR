@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html
+  lang="fr"
+  data-theme="{{
+    request.plainCookie('app_theme', {
+      defaultValue: 'light',
+      encoded: false,
+    })
+  }}"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MIRADOR — Authentification</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap"
+      rel="stylesheet"
+    />
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('dumper')
+  </head>
+  <body>
+    <div class="auth">
+      <div class="auth__top">
+        @!themeToggle()
+      </div>
+
+      <main class="auth__card">
+        <div class="auth__brand">
+          @!logo()
+        </div>
+        <div class="auth__form-wrap">{{{ await $slots.main() }}}</div>
+      </main>
+
+      <p class="auth__legal">Propulsé par <strong>MIRADOR</strong></p>
+    </div>
+    @include('partials/flash_alerts')
+  </body>
+</html>

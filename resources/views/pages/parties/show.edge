@@ -1,0 +1,70 @@
+@layouts.app({ title: party.name })
+  @page()
+    <div class="erp-header">
+      <div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span class="mono" style="color: var(--muted);">{{ party.code }}</span>
+          <span class="erp-badge">{{ party.typeLabel }}</span>
+        </div>
+        <h1 class="erp-header__title" style="margin-top: 4px;">{{ party.name }}</h1>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <a href="{{ route('parties.index') }}" class="btn btn--secondary btn--sm">
+          @svg('lucide:arrow-left', { width: 14, height: 14 })
+          
+          Retour
+
+        </a>
+        @can('PartyPolicy.update', party)
+          <a href="{{ route('parties.edit', { id: party.id }) }}" class="btn btn--primary btn--sm">
+            @svg('lucide:pencil', { width: 14, height: 14 })
+            
+            Modifier
+
+          </a>
+        @end
+      </div>
+    </div>
+
+    <div class="erp-card">
+      <div class="erp-grid">
+        <div>
+          <div class="tag">Email</div>
+          <div style="margin-top: 4px;">{{ party.email || '—' }}</div>
+        </div>
+        <div>
+          <div class="tag">Téléphone</div>
+          <div style="margin-top: 4px;">{{ party.phone || '—' }}</div>
+        </div>
+        <div>
+          <div class="tag">Ville</div>
+          <div style="margin-top: 4px;">{{ party.city || '—' }}</div>
+        </div>
+        <div>
+          <div class="tag">NIU / Numéro fiscal</div>
+          <div style="margin-top: 4px;">{{ party.taxId || '—' }}</div>
+        </div>
+        <div>
+          <div class="tag">Commercial attribué</div>
+          <div style="margin-top: 4px;">
+            {{
+              party.assignedUser
+                ? party.assignedUser.fullName || party.assignedUser.email
+                : 'Non attribué'
+            }}
+          </div>
+        </div>
+        <div>
+          <div class="tag">Adresse</div>
+          <div style="margin-top: 4px;">{{ party.address || '—' }}</div>
+        </div>
+      </div>
+      @if(party.notes)
+        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line);">
+          <div class="tag">Notes</div>
+          <p style="margin-top: 6px; white-space: pre-line;">{{ party.notes }}</p>
+        </div>
+      @end
+    </div>
+  @end
+@end

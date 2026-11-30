@@ -1,0 +1,95 @@
+@layouts.app({ title: "Pipeline d'opportunités" })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Pipeline d'opportunités</h1>
+        <p class="erp-header__subtitle">
+          Suivez vos affaires de la prospection jusqu'à la signature et convertissez-les en devis.
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <a href="{{ route('sales_space.index') }}" class="btn btn--secondary btn--sm">
+          @svg('lucide:arrow-left', { width: 14, height: 14 })
+          Espace Commercial
+        </a>
+        <a href="{{ route('opportunities.create') }}" class="btn btn--primary btn--sm">
+          @svg('lucide:plus', { width: 14, height: 14 })
+          Nouvelle opportunité
+        </a>
+      </div>
+    </div>
+
+    <div class="erp-kanban">
+      @each(stage in stages)
+        @let(items = byStage[stage] || [])
+        <div class="erp-kanban__col">
+          <div class="erp-kanban__head">
+            <span>{{ stageLabels[stage] }}</span>
+            <span class="erp-badge">{{ items.length }}</span>
+          </div>
+
+          @each(opp in items)
+            <div class="erp-kanban__card">
+              <div>
+                <a href="{{ route('opportunities.edit', { id: opp.id }) }}" style="font-weight: 600; font-size: 13.5px;">
+                  {{ opp.title }}
+                </a>
+                <div style="font-size: 12.5px; color: var(--muted); margin-top: 2px;">
+                  {{ opp.party?.name || '—' }}
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;">
+                <span class="mono" style="font-weight: 600;">
+                  {{ formatMoney(opp.estimatedAmount, settings.currency) }}
+                </span>
+                <span style="color: var(--muted);">{{ opp.probability }} %</span>
+              </div>
+
+              @if(opp.expectedCloseDate)
+                <div style="font-size: 12px; color: var(--muted);">
+                  Clôture : {{ formatDate(opp.expectedCloseDate) }}
+                </div>
+              @end
+
+              <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid var(--line);">
+                <form method="POST" action="{{ route('opportunities.moveStage', { id: opp.id }) }}">
+                  {{ csrfField() }}
+                  <select
+                    name="stage"
+                    class="input"
+                    style="font-size: 12px; padding: 4px 8px;"
+                    onchange="this.form.submit()"
+                  >
+                    @each(s in stages)
+                      <option value="{{ s }}" {{ opp.stage === s ? 'selected' : '' }}>
+                        → {{ stageLabels[s] }}
+                      </option>
+                    @end
+                  </select>
+                </form>
+
+                @can('OpportunityPolicy.convertToQuote', opp)
+                  @form({
+                    route: 'opportunities.convertToQuote',
+                    params: { id: opp.id },
+                    method: 'POST',
+                  })
+                    <button type="submit" class="btn btn--secondary btn--sm" style="width: 100%;">
+                      Créer un devis
+                    </button>
+                  @end
+                @end
+              </div>
+            </div>
+          @else
+            <div style="font-size: 12.5px; color: var(--subtle); text-align: center; padding: 20px 8px;">
+              Aucune affaire
+            </div>
+          @end
+        </div>
+      @end
+    </div>
+  @end
+@end
+

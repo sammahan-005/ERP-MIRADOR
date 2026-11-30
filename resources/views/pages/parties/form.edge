@@ -1,0 +1,155 @@
+@let(isEdit = Boolean(party))
+@let(currentCity = old('city', party?.city ?? ''))
+@let(baseCities = [
+  'Douala',
+  'Yaoundé',
+  'Bafoussam',
+  'Garoua',
+  'Kribi',
+  'Limbé',
+  'Maroua',
+  'Ngaoundéré',
+  'Bertoua',
+  'Ebolowa',
+  'Bamenda',
+  'Buea',
+  'Abidjan',
+  'Dakar',
+  'Libreville',
+  'Brazzaville',
+  'Kinshasa',
+  'Cotonou',
+  'Lomé',
+  'Bamako',
+  'Ouagadougou',
+  'Paris',
+  'Autre',
+])
+@let(cityOptions = currentCity && !baseCities.includes(currentCity) ? [currentCity, ...baseCities] : baseCities)
+@layouts.app({ title: isEdit ? `Modifier ${party.name}` : 'Nouveau tiers' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">
+          {{
+            isEdit
+              ? `Modifier ${party.code} · ${party.name}`
+              : 'Nouveau tiers'
+          }}
+        </h1>
+        <p class="erp-header__subtitle">
+          Enregistrez un client, un fournisseur ou un partenaire mixte.
+        </p>
+      </div>
+      <a href="{{ route('parties.index') }}" class="btn btn--secondary btn--sm">
+        @svg('lucide:arrow-left', { width: 14, height: 14 })
+        Retour à la liste
+      </a>
+    </div>
+
+    <div class="erp-card">
+      @form({
+        route: isEdit ? 'parties.update' : 'parties.store',
+        params: isEdit ? { id: party.id } : undefined,
+        method: 'POST',
+        class: 'form',
+      })
+        <div class="erp-grid">
+          @field.root({ name: 'name' })
+            @!field.label({ text: 'Nom / Raison sociale' })
+            @!input.control({ value: old('name', party?.name ?? ''), required: true })
+            @!field.error()
+          @end
+          @field.root({ name: 'type' })
+            @!field.label({ text: 'Type de tiers' })
+            <select name="type" class="input" required>
+              @each(t in types)
+                <option
+                  value="{{ t }}"
+                  {{ old('type', party?.type ?? 'client') === t ? 'selected' : '' }}
+                >
+                  {{ typeLabels[t] }}
+                </option>
+              @end
+            </select>
+            @!field.error()
+          @end
+          @field.root({ name: 'email' })
+            @!field.label({ text: 'Email' })
+            @!input.control({ type: 'email', value: old('email', party?.email ?? '') })
+            @!field.error()
+          @end
+          @field.root({ name: 'phone' })
+            @!field.label({ text: 'Téléphone' })
+            @!input.control({ value: old('phone', party?.phone ?? '') })
+            @!field.error()
+          @end
+          @field.root({ name: 'city' })
+            @!field.label({ text: 'Ville' })
+            <select name="city" class="input">
+              <option value="">Sélectionner une ville...</option>
+              @each(c in cityOptions)
+                <option value="{{ c }}" {{ currentCity === c ? 'selected' : '' }}>
+                  {{ c }}
+                </option>
+              @end
+            </select>
+            @!field.error()
+          @end
+          @field.root({ name: 'taxId' })
+            @!field.label({ text: 'NIU / Numéro fiscal' })
+            @!input.control({ value: old('taxId', party?.taxId ?? '') })
+            @!field.error()
+          @end
+          @if(auth.user && !auth.user.isSales)
+            @field.root({ name: 'assignedUserId' })
+              @!field.label({ text: 'Commercial attribué' })
+              <select name="assignedUserId" class="input">
+                <option value="">Non attribué</option>
+                @each(assignee in assignees)
+                  <option
+                    value="{{ assignee.id }}"
+                    {{
+                      String(old('assignedUserId', party?.assignedUserId ?? '')) ===
+                      String(assignee.id)
+                        ? 'selected'
+                        : ''
+                    }}
+                  >
+                    {{ assignee.fullName || assignee.email }}
+                    ({{ assignee.roleLabel }})
+                  </option>
+                @end
+              </select>
+              @!field.error()
+            @end
+          @end
+        </div>
+
+        <div style="margin-top: 16px;">
+          @field.root({ name: 'address' })
+            @!field.label({ text: 'Adresse' })
+            @!textarea.control({ value: old('address', party?.address ?? ''), rows: 2 })
+            @!field.error()
+          @end
+        </div>
+
+        <div style="margin-top: 16px;">
+          @field.root({ name: 'notes' })
+            @!field.label({ text: 'Notes internes' })
+            @!textarea.control({ value: old('notes', party?.notes ?? ''), rows: 3 })
+            @!field.error()
+          @end
+        </div>
+
+        <div class="erp-form-actions">
+          <a href="{{ route('parties.index') }}" class="btn btn--secondary">Annuler</a>
+          <button type="submit" class="btn btn--primary">
+            @svg('lucide:save', { width: 15, height: 15 })
+            {{ isEdit ? 'Enregistrer' : 'Créer le tiers' }}
+          </button>
+        </div>
+      @end
+    </div>
+  @end
+@end

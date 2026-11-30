@@ -1,0 +1,166 @@
+@layouts.app({ title: 'Mon compte' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Mon compte</h1>
+        <p class="erp-header__subtitle">
+          Gérez vos informations personnelles, vos coordonnées et la sécurité de votre accès.
+        </p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span class="erp-badge">{{ user.roleLabel }}</span>
+        @if(user.isActive)
+          <span class="erp-badge erp-badge--ok">Compte actif</span>
+        @end
+      </div>
+    </div>
+
+    <div class="erp-grid" style="align-items: start;">
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <div class="erp-card">
+          <h2>Informations personnelles</h2>
+          @form({ route: 'account.updateProfile', method: 'POST', class: 'form' })
+            <div class="erp-grid">
+              @field.root({ name: 'fullName' })
+                @!field.label({ text: 'Nom complet' })
+                @!input.control({
+                  value: old('fullName', user.fullName ?? ''),
+                  placeholder: 'Jean Dupont',
+                  required: true,
+                })
+                @!field.error()
+              @end
+
+              @field.root({ name: 'email' })
+                @!field.label({ text: 'Adresse e-mail' })
+                @!input.control({
+                  type: 'email',
+                  value: old('email', user.email),
+                  required: true,
+                })
+                @!field.error()
+              @end
+
+              @field.root({ name: 'phone' })
+                @!field.label({ text: 'Téléphone professionnel' })
+                @!input.control({
+                  value: old('phone', user.phone ?? ''),
+                  placeholder: '+237 6...',
+                })
+                @!field.error()
+              @end
+            </div>
+
+            <div class="erp-form-actions">
+              <button type="submit" class="btn btn--primary">
+                @svg('lucide:save', { width: 15, height: 15 })
+                Enregistrer le profil
+              </button>
+            </div>
+          @end
+        </div>
+
+        <div class="erp-card">
+          <h2>Fiche collaborateur</h2>
+          <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">
+            Ces informations sont rattachées à votre dossier RH et gérées par l'administration.
+          </p>
+          <div class="erp-grid">
+            <div>
+              <div class="tag">Rôle &amp; habilitations</div>
+              <div style="margin-top: 4px; font-weight: 500;">{{ user.roleLabel }}</div>
+            </div>
+            <div>
+              <div class="tag">Poste / Fonction</div>
+              <div style="margin-top: 4px;">{{ user.jobTitle || 'Non renseigné' }}</div>
+            </div>
+            <div>
+              <div class="tag">Département</div>
+              <div style="margin-top: 4px;">{{ user.department || 'Non renseigné' }}</div>
+            </div>
+            <div>
+              <div class="tag">Date d'embauche</div>
+              <div class="mono" style="margin-top: 4px;">{{ formatDate(user.hiredAt) }}</div>
+            </div>
+            <div>
+              <div class="tag">Salaire de base mensuel</div>
+              <div class="mono" style="margin-top: 4px; font-weight: 600;">
+                {{ formatMoney(user.baseSalary, settings.currency) }}
+              </div>
+            </div>
+            <div>
+              <div class="tag">Membre depuis</div>
+              <div class="mono" style="margin-top: 4px;">{{ formatDate(user.createdAt) }}</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px;">
+            <a href="{{ route('hr.leaves.index') }}" class="btn btn--secondary btn--sm">
+              @svg('lucide:calendar-days', { width: 14, height: 14 })
+              Mes congés
+            </a>
+            <a href="{{ route('hr.attendances.index') }}" class="btn btn--secondary btn--sm">
+              @svg('lucide:clock', { width: 14, height: 14 })
+              Mes pointages
+            </a>
+            <a href="{{ route('hr.payroll.index') }}" class="btn btn--secondary btn--sm">
+              @svg('lucide:banknote', { width: 14, height: 14 })
+              Mes bulletins &amp; avances
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="erp-card">
+        <h2>Sécurité &amp; mot de passe</h2>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">
+          Utilisez un mot de passe d'au moins 8 caractères pour protéger l'accès à votre compte.
+        </p>
+        @form({ route: 'account.updatePassword', method: 'POST', class: 'form' })
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            @field.root({ name: 'currentPassword' })
+              @!field.label({ text: 'Mot de passe actuel' })
+              @!input.control({
+                type: 'password',
+                autocomplete: 'current-password',
+                placeholder: '••••••••',
+                required: true,
+              })
+              @!field.error()
+            @end
+
+            @field.root({ name: 'password' })
+              @!field.label({ text: 'Nouveau mot de passe' })
+              @!input.control({
+                type: 'password',
+                autocomplete: 'new-password',
+                placeholder: 'Minimum 8 caractères',
+                required: true,
+              })
+              @!field.error()
+            @end
+
+            @field.root({ name: 'passwordConfirmation' })
+              @!field.label({ text: 'Confirmer le nouveau mot de passe' })
+              @!input.control({
+                type: 'password',
+                autocomplete: 'new-password',
+                placeholder: '••••••••',
+                required: true,
+              })
+              @!field.error()
+            @end
+          </div>
+
+          <div class="erp-form-actions">
+            <button type="submit" class="btn btn--primary">
+              @svg('lucide:key-round', { width: 15, height: 15 })
+              Mettre à jour le mot de passe
+            </button>
+          </div>
+        @end
+      </div>
+    </div>
+  @end
+@end
+

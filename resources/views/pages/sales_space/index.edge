@@ -1,0 +1,136 @@
+@layouts.app({ title: 'Espace Commercial' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Espace Commerciaux</h1>
+        <p class="erp-header__subtitle">
+          Suivi du chiffre d'affaires, devis en cours et pipeline d'opportunités.
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <a href="{{ route('opportunities.index') }}" class="btn btn--secondary">
+          @svg('lucide:kanban', { width: 15, height: 15 })
+          Pipeline Kanban
+        </a>
+        <a href="{{ route('opportunities.create') }}" class="btn btn--primary">
+          @svg('lucide:plus', { width: 15, height: 15 })
+          Nouvelle opportunité
+        </a>
+      </div>
+    </div>
+
+    @if(salesUsers.length > 0)
+      <form method="GET" action="{{ route('sales_space.index') }}" class="erp-filters">
+        <select name="user_id" class="input" style="max-width: 260px;">
+          <option value="">Tous les commerciaux</option>
+          @each(u in salesUsers)
+            <option value="{{ u.id }}" {{ selectedUserId === u.id ? 'selected' : '' }}>
+              {{ u.fullName || u.email }}
+            </option>
+          @end
+        </select>
+        <button type="submit" class="btn btn--secondary btn--sm">Filtrer</button>
+      </form>
+    @end
+
+    <div class="erp-kpi-grid">
+      <div class="erp-kpi">
+        <div class="erp-kpi__label">CA Facturé TTC</div>
+        <div class="erp-kpi__value mono">{{ formatMoney(kpis.totalRevenue, settings.currency) }}</div>
+      </div>
+      <div class="erp-kpi">
+        <div class="erp-kpi__label">Encaissements</div>
+        <div class="erp-kpi__value mono">{{ formatMoney(kpis.totalCollected, settings.currency) }}</div>
+      </div>
+      <div class="erp-kpi">
+        <div class="erp-kpi__label">Pipeline ouvert ({{ kpis.openOppsCount }})</div>
+        <div class="erp-kpi__value mono">{{ formatMoney(kpis.pipelineValue, settings.currency) }}</div>
+      </div>
+      <div class="erp-kpi">
+        <div class="erp-kpi__label">Taux de conversion · Devis en cours</div>
+        <div class="erp-kpi__value mono">{{ kpis.conversionRate }} % · {{ kpis.openQuotesCount }}</div>
+      </div>
+    </div>
+
+    <div class="erp-grid">
+      <div class="erp-card erp-card--flush">
+        <div style="padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center;">
+          <h2 style="font-size: 15.5px; font-weight: 600;">Opportunités récentes</h2>
+          <a href="{{ route('opportunities.index') }}" class="btn btn--secondary btn--sm">Voir le pipeline</a>
+        </div>
+        <div class="erp-table-wrap">
+          <table class="erp-table">
+            <thead>
+              <tr>
+                <th>Opportunité</th>
+                <th>Client</th>
+                <th>Étape</th>
+                <th>Montant</th>
+              </tr>
+            </thead>
+            <tbody>
+              @each(opp in recentOpportunities)
+                <tr>
+                  <td>
+                    <a href="{{ route('opportunities.edit', { id: opp.id }) }}" style="font-weight: 500;">
+                      {{ opp.title }}
+                    </a>
+                  </td>
+                  <td>{{ opp.party?.name || '—' }}</td>
+                  <td><span class="erp-badge" data-status="{{ opp.stage }}">{{ opp.stageLabel }}</span></td>
+                  <td class="mono">{{ formatMoney(opp.estimatedAmount, settings.currency) }}</td>
+                </tr>
+              @else
+                <tr>
+                  <td colspan="4" style="text-align: center; padding: 24px; color: var(--muted);">
+                    Aucune opportunité.
+                  </td>
+                </tr>
+              @end
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="erp-card erp-card--flush">
+        <div style="padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center;">
+          <h2 style="font-size: 15.5px; font-weight: 600;">Derniers devis</h2>
+          <a href="{{ route('sales.index') }}?type=quote" class="btn btn--secondary btn--sm">Tous les devis</a>
+        </div>
+        <div class="erp-table-wrap">
+          <table class="erp-table">
+            <thead>
+              <tr>
+                <th>Numéro</th>
+                <th>Client</th>
+                <th>Statut</th>
+                <th>Total TTC</th>
+              </tr>
+            </thead>
+            <tbody>
+              @each(q in recentQuotes)
+                <tr>
+                  <td class="mono">
+                    <a href="{{ route('sales.show', { id: q.id }) }}" style="font-weight: 500;">
+                      {{ q.number }}
+                    </a>
+                  </td>
+                  <td>{{ q.party?.name || '—' }}</td>
+                  <td><span class="erp-badge" data-status="{{ q.status }}">{{ q.statusLabel }}</span></td>
+                  <td class="mono">{{ formatMoney(q.totalTtc, settings.currency) }}</td>
+                </tr>
+              @else
+                <tr>
+                  <td colspan="4" style="text-align: center; padding: 24px; color: var(--muted);">
+                    Aucun devis.
+                  </td>
+                </tr>
+              @end
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  @end
+@end
+

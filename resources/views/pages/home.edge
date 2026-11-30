@@ -1,0 +1,446 @@
+@layouts.marketing()
+  <main class="lp">
+    {{-- HERO ÉDITORIAL --}}
+    <section class="lp-hero">
+      <div class="lp-container lp-hero__grid">
+        <div class="lp-hero__copy">
+          <p class="lp-eyebrow">MIRADOR · LOGICIEL DE GESTION POUR PME</p>
+
+          <h1 class="lp-hero__title">
+            Arrêtez de recoller les morceaux entre le commercial, le magasin et la comptabilité.
+          </h1>
+
+          <p class="lp-hero__sub">
+            Mirador remplace les carnets de bons, les feuilles Excel partagées et les messages WhatsApp
+            par un outil unique où chaque devis, chaque sortie de stock, chaque règlement client et
+            chaque avance sur salaire est à sa place.
+          </p>
+
+          <div class="lp-hero__actions">
+            @if(auth?.user)
+              @link({ route: 'dashboard', class: 'btn btn--primary' })
+                Ouvrir mon espace Mirador
+                @svg('lucide:arrow-right', { width: 16, height: 16 })
+              @end
+              @link({ route: 'account.edit', class: 'btn btn--secondary' })
+                Mon compte ({{ auth.user.fullName || auth.user.email }})
+              @end
+            @else
+              @link({ route: 'new_account.create', class: 'btn btn--primary' })
+                Créer un compte gratuitement
+                @svg('lucide:arrow-right', { width: 16, height: 16 })
+              @end
+              @link({ route: 'session.create', class: 'btn btn--secondary' })
+                J'ai déjà un compte
+              @end
+            @end
+          </div>
+
+          <div class="lp-hero__quote">
+            <img
+              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80"
+              alt="Clarisse Kouamé"
+              class="lp-hero__quote-avatar"
+              loading="lazy"
+            />
+            <div>
+              <p>
+                « On a arrêté de perdre deux jours chaque fin de mois à vérifier qui avait payé quoi
+                et quel stock restait réellement au dépôt. »
+              </p>
+              <span>Clarisse Kouamé — RAF chez Kora Distribution, Abidjan</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lp-collage">
+          <figure class="lp-collage__main">
+            <img
+              src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1100&q=80"
+              alt="Réunion d'équipe dirigeante et commerciale dans une PME"
+            />
+            <figcaption class="lp-collage__caption">
+              <span>Pilotage en temps réel</span>
+              <strong>Direction, ventes et dépôt travaillent sur les mêmes chiffres.</strong>
+            </figcaption>
+          </figure>
+
+          <div class="lp-collage__bottom">
+            <figure class="lp-collage__sub">
+              <img
+                src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=700&q=80"
+                alt="Entrepôt et suivi des stocks"
+                loading="lazy"
+              />
+            </figure>
+
+            <div class="lp-collage__ticket">
+              <div class="lp-collage__ticket-top">
+                <span class="mono">FAC-2026-0118</span>
+                <span class="erp-badge erp-badge--ok">Payée</span>
+              </div>
+              <div class="lp-collage__ticket-client">Sogecam Matériaux SARL</div>
+              <div class="lp-collage__ticket-amount mono">3 840 000 FCFA</div>
+              <div class="lp-collage__ticket-meta">
+                <span>Stock déduit au dépôt</span>
+                <span>·</span>
+                <span>Virement reçu</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {{-- BANDEAU ENTREPRISES --}}
+    <section class="lp-trust">
+      <div class="lp-container lp-trust__inner">
+        <span class="lp-trust__label">Adopté au quotidien par des PME de négoce, services et distribution</span>
+        <div class="lp-trust__logos">
+          <span>SODIMAT BTP <em>Douala</em></span>
+          <span>KORA DISTRIBUTION <em>Abidjan</em></span>
+          <span>ATELIERS DU LITTORAL <em>Kribi</em></span>
+          <span>ÉLECTRO-SUD <em>Libreville</em></span>
+          <span>PHARMA-LOGISTIQUE <em>Dakar</em></span>
+        </div>
+      </div>
+    </section>
+
+    {{-- SUR LE TERRAIN : 2 RÉCITS ILLUSTRÉS --}}
+    <section id="terrain" class="lp-section">
+      <div class="lp-container">
+        <div class="lp-story">
+          <div class="lp-story__media">
+            <img
+              src="https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=1000&q=80"
+              alt="Magasinier vérifiant une préparation de commande en entrepôt"
+              loading="lazy"
+            />
+            <div class="lp-story__overlay">
+              <div class="lp-story__overlay-row">
+                <span class="mono">CMD-2026-0084</span>
+                <span class="erp-badge erp-badge--info">Confirmée</span>
+              </div>
+              <p>45 sacs ciment CPJ 42.5 · Seuil d'alerte vérifié avant sortie</p>
+            </div>
+          </div>
+
+          <div class="lp-story__text">
+            <span class="lp-kicker">01 · Du comptoir de vente jusqu'au magasin</span>
+            <h2>Plus aucune marchandise ne sort sans bon validé ni mise à jour du stock.</h2>
+            <p>
+              Dans beaucoup de PME, le commercial fait un prix d'un côté pendant que le magasinier
+              livre sur un bon papier que la comptabilité reçoit trois jours plus tard.
+            </p>
+            <p>
+              Sur Mirador, l'opportunité commerciale se transforme en <strong>devis</strong>, le devis
+              validé devient une <strong>commande client</strong> visible immédiatement par l'entrepôt,
+              et le déstockage met à jour l'inventaire à la seconde où la marchandise est préparée.
+            </p>
+            <ul class="lp-checklist">
+              <li>Numérotation continue automatique (DEV, CMD, FAC)</li>
+              <li>Alerte immédiate dès qu'un article passe sous son stock minimum</li>
+              <li>Historique complet de qui a sorti quoi, quand et pour quelle facture</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lp-story lp-story--reverse">
+          <div class="lp-story__media">
+            <img
+              src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1000&q=80"
+              alt="Responsable financière contrôlant les encaissements et la paie"
+              loading="lazy"
+            />
+            <div class="lp-story__overlay">
+              <div class="lp-story__overlay-row">
+                <span>Clôture de paie · Novembre</span>
+                <span class="erp-badge erp-badge--ok">À jour</span>
+              </div>
+              <p>Salaire de base + primes − acomptes versés = reste net calculé sans erreur</p>
+            </div>
+          </div>
+
+          <div class="lp-story__text">
+            <span class="lp-kicker">02 · Trésorerie, règlements partiels et paie du personnel</span>
+            <h2>Sachez exactement ce que vos clients vous doivent et ce que vous devez à vos équipes.</h2>
+            <p>
+              Vos clients règlent parfois en deux ou trois fois — une avance en espèces, un acompte
+              par Mobile Money, le solde par virement. Mirador conserve chaque règlement et affiche le
+              <strong>reste à recouvrer</strong> au centime près.
+            </p>
+            <p>
+              Côté ressources humaines, les acomptes accordés en cours de mois sont automatiquement
+              déduits du salaire de base et des primes lors du calcul du solde de fin de mois.
+            </p>
+            <ul class="lp-checklist">
+              <li>Suivi des encaissements par mode (Espèces, Virement, Mobile Money, Chèque)</li>
+              <li>Pointage d'arrivée et de départ quotidien en un clic pour chaque salarié</li>
+              <li>Demandes de congés validées ou refusées par la direction sans papier</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {{-- CE QUE REMPLACE MIRADOR (AVANT / APRÈS + APERÇU) --}}
+    <section id="modules" class="lp-section lp-section--alt">
+      <div class="lp-container">
+        <div class="lp-section__head">
+          <span class="lp-kicker">Conçu pour la réalité des PME</span>
+          <h2>Tout ce qu'il faut pour tenir la boutique, sans la lourdeur des grands ERP.</h2>
+          <p>
+            Pas de jargon comptable obscur ni de semaines de formation : chaque écran va droit à
+            l'essentiel avec des listes claires et des formulaires rapides.
+          </p>
+        </div>
+
+        <div class="lp-bento">
+          <article class="lp-bento__card lp-bento__card--wide">
+            <div class="lp-bento__body">
+              <span class="tag">Commercial &amp; Facturation</span>
+              <h3>Pipeline Kanban, Devis, Commandes et Factures PDF</h3>
+              <p>
+                Suivez vos prospects chauds, éditez des devis propres aux couleurs de votre société
+                (avec votre NIU/RC et vos coordonnées bancaires) et imprimez-les en PDF en un clic.
+              </p>
+            </div>
+            <div class="lp-bento__sample">
+              <table class="erp-table">
+                <thead>
+                  <tr>
+                    <th>Document</th>
+                    <th>Tiers</th>
+                    <th>Statut</th>
+                    <th style="text-align: right;">Total TTC</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">FAC-2026-0118</td>
+                    <td>Sogecam Matériaux</td>
+                    <td><span class="erp-badge erp-badge--ok">Payée</span></td>
+                    <td class="mono" style="text-align: right;">3 840 000 FCFA</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">FAC-2026-0115</td>
+                    <td>Clinique de l'Estuaire</td>
+                    <td><span class="erp-badge erp-badge--warn">Partielle</span></td>
+                    <td class="mono" style="text-align: right;">1 950 000 FCFA</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">DEV-2026-0204</td>
+                    <td>Boulangerie du Plateau</td>
+                    <td><span class="erp-badge erp-badge--info">Envoyé</span></td>
+                    <td class="mono" style="text-align: right;">780 000 FCFA</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="lp-bento__card">
+            <span class="tag">Inventaire</span>
+            <h3>Catalogue articles &amp; prestations</h3>
+            <p>
+              Gérez vos produits stockables (pièces, cartons, kg, litres) comme vos services (forfaits,
+              heures, journées), avec prix d'achat, prix de vente HT et taux de TVA.
+            </p>
+            <div class="lp-bento__stat">
+              <span class="mono">PRD-019 · Câble cuivre 2.5mm</span>
+              <span class="erp-badge erp-badge--danger">Alerte ≤ 10 rouleaux</span>
+            </div>
+          </article>
+
+          <article class="lp-bento__card">
+            <span class="tag">Ressources humaines</span>
+            <h3>Présences, congés &amp; avances</h3>
+            <p>
+              Chaque employé dispose de son propre accès pour pointer le matin, poser un congé et
+              consulter l'état de ses versements mensuels en toute transparence.
+            </p>
+            <div class="lp-bento__stat">
+              <span>Pointage du jour : 07:58 → 17:12</span>
+              <span class="erp-badge erp-badge--ok">Présent</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    {{-- TÉMOIGNAGES CLIENTS --}}
+    <section id="temoignages" class="lp-section">
+      <div class="lp-container">
+        <div class="lp-section__head">
+          <span class="lp-kicker">Retours d'expérience</span>
+          <h2>Ce qu'en disent ceux qui l'utilisent tous les jours.</h2>
+        </div>
+
+        <div class="lp-testimonials">
+          <blockquote class="lp-quote">
+            <p>
+              « Avant Mirador, mes trois commerciaux tenaient chacun leur carnet. Quand l'un était en
+              déplacement, personne ne savait si le client avait déjà reçu son devis ou versé une
+              avance. Aujourd'hui j'ouvre Mirador le matin sur mon téléphone et j'ai le chiffre
+              d'affaires réel à la minute. »
+            </p>
+            <footer>
+              <img
+                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80"
+                alt="Armand Ndiaye"
+                loading="lazy"
+              />
+              <div>
+                <strong>Armand Ndiaye</strong>
+                <span>Gérant · Sodimat BTP (38 salariés, Douala)</span>
+              </div>
+            </footer>
+          </blockquote>
+
+          <blockquote class="lp-quote">
+            <p>
+              « Ce qui m'a soulagée en comptabilité, c'est la gestion des acomptes sur salaire et des
+              paiements partiels des clients. Le vendredi après-midi, je n'ai plus besoin de recouper
+              cinq tableaux différents pour savoir combien il reste à verser à chaque employé. »
+            </p>
+            <footer>
+              <img
+                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80"
+                alt="Clarisse Kouamé"
+                loading="lazy"
+              />
+              <div>
+                <strong>Clarisse Kouamé</strong>
+                <span>Responsable Administrative &amp; Financière · Kora Distribution (Abidjan)</span>
+              </div>
+            </footer>
+          </blockquote>
+
+          <blockquote class="lp-quote">
+            <p>
+              « Au magasin, mon écran n'affiche que ce qui me concerne : les commandes confirmées à
+              préparer et mon catalogue de pièces. Je clique sur "Déstocker", le stock se met à jour
+              et la direction est prévenue dès qu'une référence passe en seuil critique. »
+            </p>
+            <footer>
+              <img
+                src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80"
+                alt="Jean-Luc Mboumba"
+                loading="lazy"
+              />
+              <div>
+                <strong>Jean-Luc Mboumba</strong>
+                <span>Chef d'entrepôt · Électro-Sud Maintenance (Libreville)</span>
+              </div>
+            </footer>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    {{-- PAR MÉTIER / RÔLES --}}
+    <section id="equipes" class="lp-section lp-section--alt">
+      <div class="lp-container">
+        <div class="lp-section__head">
+          <span class="lp-kicker">Cloisonnement &amp; confidentialité</span>
+          <h2>Chacun voit son métier, rien de plus.</h2>
+          <p>
+            Mirador intègre 6 profils prêts à l'emploi. Un commercial ne voit pas la paie de ses
+            collègues ; un magasinier ne voit pas la marge financière ; la direction garde la main sur tout.
+          </p>
+        </div>
+
+        <div class="lp-roles">
+          <div class="lp-role">
+            <div class="lp-role__top">
+              <strong>Direction &amp; Manager</strong>
+              <span class="erp-badge">Vue 360°</span>
+            </div>
+            <p>Supervise le chiffre d'affaires, valide les congés, gère les comptes collaborateurs et paramètre l'entreprise.</p>
+          </div>
+
+          <div class="lp-role">
+            <div class="lp-role__top">
+              <strong>Commercial</strong>
+              <span class="erp-badge">Terrain</span>
+            </div>
+            <p>Accède uniquement à ses clients attribués, fait avancer son pipeline Kanban et émet ses devis.</p>
+          </div>
+
+          <div class="lp-role">
+            <div class="lp-role__top">
+              <strong>Comptable</strong>
+              <span class="erp-badge">Trésorerie</span>
+            </div>
+            <p>Contrôle toutes les factures, enregistre les règlements clients et pilote la paie mensuelle.</p>
+          </div>
+
+          <div class="lp-role">
+            <div class="lp-role__top">
+              <strong>Magasinier</strong>
+              <span class="erp-badge">Entrepôt</span>
+            </div>
+            <p>Gère le catalogue, les entrées/sorties d'inventaire et prépare les commandes clients à déstocker.</p>
+          </div>
+
+          <div class="lp-role">
+            <div class="lp-role__top">
+              <strong>Employé</strong>
+              <span class="erp-badge">Collaborateur</span>
+            </div>
+            <p>Pointe ses heures d'arrivée et de départ, dépose ses demandes de congés et consulte ses bulletins.</p>
+          </div>
+
+          <div class="lp-role">
+            <div class="lp-role__top">
+              <strong>Espace personnel</strong>
+              <span class="erp-badge erp-badge--ok">Mon compte</span>
+            </div>
+            <p>Permet à chaque utilisateur de mettre à jour ses coordonnées et son mot de passe en autonomie.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {{-- CTA FINAL --}}
+    <section class="lp-cta">
+      <div class="lp-container">
+        <div class="lp-cta__box">
+          <div>
+            <h2>Prenez la hauteur d'un mirador sur votre activité.</h2>
+            <p>Configurez votre entreprise en 2 minutes — devises FCFA (XAF/XOF), EUR et USD supportées nativement.</p>
+          </div>
+          <div class="lp-cta__buttons">
+            @if(auth?.user)
+              @link({ route: 'dashboard', class: 'btn btn--primary' })
+                Accéder au tableau de bord
+                @svg('lucide:arrow-right', { width: 15, height: 15 })
+              @end
+            @else
+              @link({ route: 'new_account.create', class: 'btn btn--primary' })
+                Créer mon compte Mirador
+                @svg('lucide:arrow-right', { width: 15, height: 15 })
+              @end
+              @link({ route: 'session.create', class: 'btn btn--secondary' })
+                Se connecter
+              @end
+            @end
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="lp-footer">
+      <div class="lp-container lp-footer__inner">
+        @!logo()
+        <div class="lp-footer__links">
+          <a href="/#terrain">Sur le terrain</a>
+          <a href="/#modules">Outils</a>
+          <a href="/#temoignages">Témoignages</a>
+          <a href="/#equipes">Rôles</a>
+        </div>
+        <span>© {{ new Date().getFullYear() }} MIRADOR — Gestion commerciale, stocks &amp; RH.</span>
+      </div>
+    </footer>
+  </main>
+@end

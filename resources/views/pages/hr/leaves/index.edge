@@ -1,0 +1,166 @@
+@let(leaveReasons = [
+  'Congés annuels programmés',
+  'Repos / Convenance personnelle',
+  'Raison médicale / Consultation',
+  'Événement familial',
+  'Démarches administratives',
+  'Formation / Examen',
+  'Urgence personnelle',
+])
+@layouts.app({ title: 'Congés' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Gestion des Congés</h1>
+        <p class="erp-header__subtitle">
+          Déposez vos demandes de congés et suivez leur validation.
+        </p>
+      </div>
+    </div>
+
+    <div class="erp-card" style="margin-bottom: 24px;">
+      <h2 style="font-size: 16px; font-weight: 600; margin-bottom: 14px;">Nouvelle demande</h2>
+      @form({ route: 'hr.leaves.store', method: 'POST', class: 'form' })
+        <div class="erp-grid erp-grid--3">
+          @field.root({ name: 'type' })
+            @!field.label({ text: 'Type de congé' })
+            <select name="type" class="input" required>
+              @each(t in leaveTypes)
+                <option value="{{ t }}">{{ leaveTypeLabels[t] }}</option>
+              @end
+            </select>
+            @!field.error()
+          @end
+
+          @field.root({ name: 'startDate' })
+            @!field.label({ text: 'Date de début' })
+            @!input.control({ type: 'date', value: today, required: true })
+            @!field.error()
+          @end
+
+          @field.root({ name: 'endDate' })
+            @!field.label({ text: 'Date de fin' })
+            @!input.control({ type: 'date', value: today, required: true })
+            @!field.error()
+          @end
+        </div>
+        <div style="margin-top: 14px;">
+          @field.root({ name: 'reason' })
+            @!field.label({ text: 'Motif (optionnel)' })
+            <select name="reason" class="input">
+              <option value="">Sélectionner un motif...</option>
+              @each(r in leaveReasons)
+                <option value="{{ r }}">{{ r }}</option>
+              @end
+            </select>
+            @!field.error()
+          @end
+        </div>
+        <div class="erp-form-actions">
+          <button type="submit" class="btn btn--primary">Envoyer la demande</button>
+        </div>
+      @end
+    </div>
+
+    @if(canDecide)
+      <div class="erp-card erp-card--flush" style="margin-bottom: 24px;">
+        <div style="padding: 16px 20px; border-bottom: 1px solid var(--line);">
+          <h2 style="font-size: 16px; font-weight: 600;">Demandes de l'équipe</h2>
+        </div>
+        <div class="erp-table-wrap">
+          <table class="erp-table">
+            <thead>
+              <tr>
+                <th>Employé</th>
+                <th>Type</th>
+                <th>Période</th>
+                <th>Jours</th>
+                <th>Statut</th>
+                <th style="text-align: right;">Décision</th>
+              </tr>
+            </thead>
+            <tbody>
+              @each(l in teamLeaves)
+                <tr>
+                  <td>{{ l.user?.fullName || l.user?.email }}</td>
+                  <td>{{ l.typeLabel }}</td>
+                  <td class="mono">{{ formatDate(l.startDate) }} → {{ formatDate(l.endDate) }}</td>
+                  <td class="mono">{{ l.daysCount }} j</td>
+                  <td>
+                    <span class="erp-badge" data-status="{{ l.status }}">
+                      {{ l.statusLabel }}
+                    </span>
+                  </td>
+                  <td>
+                    @if(l.status === 'pending')
+                      <div class="erp-actions">
+                        @form({ route: 'hr.leaves.decide', params: { id: l.id }, method: 'POST' })
+                          <input type="hidden" name="decision" value="approved" />
+                          <button type="submit" class="btn btn--primary btn--sm">Approuver</button>
+                        @end
+                        @form({ route: 'hr.leaves.decide', params: { id: l.id }, method: 'POST' })
+                          <input type="hidden" name="decision" value="rejected" />
+                          <button type="submit" class="btn btn--secondary btn--sm">Refuser</button>
+                        @end
+                      </div>
+                    @else
+                      <div style="text-align: right; font-size: 12.5px; color: var(--muted);">
+                        {{ l.approver ? (l.approver.fullName || l.approver.email) : '—' }}
+                      </div>
+                    @end
+                  </td>
+                </tr>
+              @else
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 24px; color: var(--muted);">
+                    Aucune demande d'équipe.
+                  </td>
+                </tr>
+              @end
+            </tbody>
+          </table>
+        </div>
+      </div>
+    @end
+
+    <div class="erp-card erp-card--flush">
+      <div style="padding: 16px 20px; border-bottom: 1px solid var(--line);">
+        <h2 style="font-size: 16px; font-weight: 600;">Mes demandes</h2>
+      </div>
+      <div class="erp-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Période</th>
+              <th>Jours</th>
+              <th>Motif</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            @each(l in myLeaves)
+              <tr>
+                <td>{{ l.typeLabel }}</td>
+                <td class="mono">{{ formatDate(l.startDate) }} → {{ formatDate(l.endDate) }}</td>
+                <td class="mono">{{ l.daysCount }} j</td>
+                <td>{{ l.reason || '—' }}</td>
+                <td>
+                  <span class="erp-badge" data-status="{{ l.status }}">
+                    {{ l.statusLabel }}
+                  </span>
+                </td>
+              </tr>
+            @else
+              <tr>
+                <td colspan="5" style="text-align: center; padding: 24px; color: var(--muted);">
+                  Aucune demande enregistrée.
+                </td>
+              </tr>
+            @end
+          </tbody>
+        </table>
+      </div>
+    </div>
+  @end
+@end

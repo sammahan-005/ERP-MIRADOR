@@ -1,0 +1,197 @@
+@let(isEdit = Boolean(employee))
+@let(currentJob = old('jobTitle', employee?.jobTitle ?? ''))
+@let(baseJobs = [
+  'Directeur Général',
+  'Directeur Administratif & Financier',
+  'Responsable Commercial',
+  'Commercial',
+  'Chef Comptable',
+  'Comptable',
+  'Responsable Logistique',
+  'Magasinier / Gestionnaire de stock',
+  'Responsable RH',
+  'Assistant(e) de Direction',
+  'Chargé(e) de clientèle',
+  'Technicien / Opérateur',
+])
+@let(jobOptions = currentJob && !baseJobs.includes(currentJob) ? [currentJob, ...baseJobs] : baseJobs)
+@let(currentDept = old('department', employee?.department ?? ''))
+@let(baseDepts = [
+  'Direction Générale',
+  'Commercial & Ventes',
+  'Comptabilité & Finance',
+  'Logistique & Entrepôt',
+  'Ressources Humaines',
+  'Opérations & Production',
+  'Administration Générale',
+  'Service Client & Support',
+])
+@let(deptOptions = currentDept && !baseDepts.includes(currentDept) ? [currentDept, ...baseDepts] : baseDepts)
+@let(currentActive = String(old('isActive', (isEdit ? employee.isActive : true) ? '1' : '0')))
+@layouts.app({ title: isEdit ? 'Modifier employé' : 'Nouvel employé' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">
+          {{
+            isEdit
+              ? `Modifier ${employee.fullName || employee.email}`
+              : 'Nouvel employé'
+          }}
+        </h1>
+        <p class="erp-header__subtitle">
+          Définissez les informations du collaborateur, son rôle RBAC et son salaire de base.
+        </p>
+      </div>
+      <a href="{{ route('hr.employees.index') }}" class="btn btn--secondary btn--sm">
+        @svg('lucide:arrow-left', { width: 14, height: 14 })
+        Retour à l'annuaire
+      </a>
+    </div>
+
+    <div class="erp-card">
+      @form({
+        route: isEdit ? 'hr.employees.update' : 'hr.employees.store',
+        params: isEdit ? { id: employee.id } : undefined,
+        method: 'POST',
+        class: 'form',
+        'x-data': `{ selectedRole: '${old('role', employee?.role ?? 'staff')}' }`,
+      })
+        <div class="erp-grid">
+          @field.root({ name: 'fullName' })
+            @!field.label({ text: 'Nom complet' })
+            @!input.control({
+              value: old('fullName', employee?.fullName ?? ''),
+              required: true,
+            })
+            @!field.error()
+          @end
+          @field.root({ name: 'email' })
+            @!field.label({ text: 'Email professionnel' })
+            @!input.control({
+              type: 'email',
+              value: old('email', employee?.email ?? ''),
+              required: true,
+            })
+            @!field.error()
+          @end
+          @field.root({ name: 'password' })
+            @!field.label({
+              text: isEdit
+                ? 'Nouveau mot de passe (laisser vide pour conserver)'
+                : 'Mot de passe initial',
+            })
+            @!input.control({
+              type: 'password',
+              placeholder: 'Minimum 8 caractères',
+              required: !isEdit,
+            })
+            @!field.error()
+          @end
+          @field.root({ name: 'role' })
+            @!field.label({ text: 'Rôle RBAC' })
+            <select name="role" class="input" x-model="selectedRole" required>
+              @each(r in roles)
+                <option
+                  value="{{ r }}"
+                  {{ old('role', employee?.role ?? 'staff') === r ? 'selected' : '' }}
+                >
+                  {{ roleLabels[r] }}
+                </option>
+              @end
+            </select>
+            <div class="field__hint" style="margin-top: 4px;">
+              <span x-show="selectedRole === 'admin' || selectedRole === 'manager'">
+                Accès complet : Ventes, CRM, Stocks, Paie, RH (employés, validation congés/pointages) et Configuration.
+              </span>
+              <span x-show="selectedRole === 'sales'">
+                Espace commercial, ses opportunités, ses tiers attribués, création/conversion de ses devis &amp; factures, lecture du catalogue.
+              </span>
+              <span x-show="selectedRole === 'accountant'">
+                Lecture de tous les tiers/ventes/catalogue, encaissement des factures clients, gestion de la paie/avances et configuration fiscale.
+              </span>
+              <span x-show="selectedRole === 'warehouse'">
+                Gestion complète du catalogue et des mouvements de stock, préparation et déstockage des commandes clients.
+              </span>
+              <span x-show="selectedRole === 'staff'">
+                Portail collaborateur uniquement : son pointage, ses demandes de congés, consultation de sa paie et gestion de son compte.
+              </span>
+            </div>
+            @!field.error()
+          @end
+          @field.root({ name: 'jobTitle' })
+            @!field.label({ text: 'Poste / Fonction' })
+            <select name="jobTitle" class="input">
+              <option value="">Sélectionner un poste...</option>
+              @each(j in jobOptions)
+                <option value="{{ j }}" {{ currentJob === j ? 'selected' : '' }}>
+                  {{ j }}
+                </option>
+              @end
+            </select>
+            @!field.error()
+          @end
+          @field.root({ name: 'department' })
+            @!field.label({ text: 'Département' })
+            <select name="department" class="input">
+              <option value="">Sélectionner un département...</option>
+              @each(d in deptOptions)
+                <option value="{{ d }}" {{ currentDept === d ? 'selected' : '' }}>
+                  {{ d }}
+                </option>
+              @end
+            </select>
+            @!field.error()
+          @end
+          @field.root({ name: 'phone' })
+            @!field.label({ text: 'Téléphone' })
+            @!input.control({ value: old('phone', employee?.phone ?? '') })
+            @!field.error()
+          @end
+          @field.root({ name: 'baseSalary' })
+            @!field.label({ text: 'Salaire de base mensuel (FCFA)' })
+            @!input.control({
+              type: 'number',
+              min: 0,
+              value: old('baseSalary', employee?.baseSalary ?? 0),
+              required: true,
+            })
+            @!field.error()
+          @end
+          @field.root({ name: 'hiredAt' })
+            @!field.label({ text: "Date d'embauche" })
+            @!input.control({
+              type: 'date',
+              value: old(
+                'hiredAt',
+                employee?.hiredAt ? employee.hiredAt.toISODate() : '',
+              ),
+            })
+            @!field.error()
+          @end
+
+          @field.root({ name: 'isActive' })
+            @!field.label({ text: 'Statut du compte' })
+            <select name="isActive" class="input">
+              <option value="1" {{ currentActive === '1' || currentActive === 'true' ? 'selected' : '' }}>
+                Actif (autorisé à se connecter)
+              </option>
+              <option value="0" {{ currentActive === '0' || currentActive === 'false' ? 'selected' : '' }}>
+                Désactivé (accès suspendu)
+              </option>
+            </select>
+            @!field.error()
+          @end
+        </div>
+
+        <div class="erp-form-actions">
+          <a href="{{ route('hr.employees.index') }}" class="btn btn--secondary">Annuler</a>
+          <button type="submit" class="btn btn--primary">
+            @svg('lucide:save', { width: 15, height: 15 })
+            {{ isEdit ? 'Enregistrer les modifications' : "Créer l'employé" }}
+          </button>
+        </div>
+      @end
+    </div>
+  @end
+@end

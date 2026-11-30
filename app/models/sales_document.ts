@@ -1,0 +1,64 @@
+import { SalesDocumentSchema } from '#database/schema'
+import { belongsTo, hasMany } from '@adonisjs/lucid/orm'
+import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
+import Party from '#models/party'
+import User from '#models/user'
+import SalesDocumentItem from '#models/sales_document_item'
+import Payment from '#models/payment'
+
+export const DOC_TYPES = ['quote', 'order', 'invoice'] as const
+export type DocType = (typeof DOC_TYPES)[number]
+
+export const DOC_TYPE_LABELS: Record<DocType, string> = {
+  quote: 'Devis',
+  order: 'Commande',
+  invoice: 'Facture',
+}
+
+export const DOC_TYPE_PREFIXES: Record<DocType, string> = {
+  quote: 'DEV',
+  order: 'CMD',
+  invoice: 'FAC',
+}
+
+export const SALES_STATUS_LABELS: Record<string, string> = {
+  draft: 'Brouillon',
+  sent: 'Envoyé',
+  accepted: 'Accepté',
+  rejected: 'Refusé',
+  confirmed: 'Confirmée',
+  prepared: 'Préparée',
+  unpaid: 'Impayée',
+  partial: 'Partielle',
+  paid: 'Payée',
+  cancelled: 'Annulée',
+}
+
+export default class SalesDocument extends SalesDocumentSchema {
+  @belongsTo(() => Party)
+  declare party: BelongsTo<typeof Party>
+
+  @belongsTo(() => User)
+  declare user: BelongsTo<typeof User>
+
+  @belongsTo(() => SalesDocument, { foreignKey: 'sourceDocumentId' })
+  declare sourceDocument: BelongsTo<typeof SalesDocument>
+
+  @hasMany(() => SalesDocumentItem)
+  declare items: HasMany<typeof SalesDocumentItem>
+
+  @hasMany(() => Payment)
+  declare payments: HasMany<typeof Payment>
+
+  get docTypeLabel(): string {
+    return DOC_TYPE_LABELS[this.docType as DocType] ?? this.docType
+  }
+
+  get statusLabel(): string {
+    return SALES_STATUS_LABELS[this.status] ?? this.status
+  }
+
+  get remainingAmount(): number {
+    return Math.max(0, this.totalTtc - this.amountPaid)
+  }
+}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html
+  lang="fr"
+  data-theme="{{
+    request.plainCookie('app_theme', {
+      defaultValue: 'light',
+      encoded: false,
+    })
+  }}"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MIRADOR — Pilotage commercial, stocks et RH pour PME</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap"
+      rel="stylesheet"
+    />
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('dumper')
+  </head>
+  <body>
+    <header class="lp-nav">
+      <div class="lp-nav__inner">
+        @!logo()
+
+        <nav class="lp-nav__links" aria-label="Navigation">
+          <a href="/#terrain">Sur le terrain</a>
+          <a href="/#modules">Outils</a>
+          <a href="/#temoignages">Clients</a>
+          <a href="/#equipes">Par métier</a>
+        </nav>
+
+        <div class="header__right">
+          @!themeToggle()
+          @if(auth?.user)
+            @link({ route: 'account.edit', class: 'btn btn--ghost btn--sm' })
+              Mon compte
+            @end
+            @link({ route: 'dashboard', class: 'btn btn--primary btn--sm' })
+              Ouvrir Mirador
+            @end
+          @else
+            @link({ route: 'session.create', class: 'btn btn--ghost btn--sm' })
+              Se connecter
+            @end
+            @link({ route: 'new_account.create', class: 'btn btn--primary btn--sm' })
+              Créer un compte
+            @end
+          @end
+        </div>
+      </div>
+    </header>
+    {{{ await $slots.main() }}}
+    @include('partials/flash_alerts')
+  </body>
+</html>

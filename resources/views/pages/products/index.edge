@@ -1,0 +1,137 @@
+@layouts.app({ title: 'Catalogue & Stocks' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Catalogue &amp; Stocks</h1>
+        <p class="erp-header__subtitle">
+          Produits physiques, prestations de service et suivi des seuils d'alerte.
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <a href="{{ route('stock_movements.index') }}" class="btn btn--secondary">
+          @svg('lucide:arrow-left-right', { width: 15, height: 15 })
+          Journal des stocks
+        </a>
+        @can('manageStock')
+          <a href="{{ route('products.create') }}" class="btn btn--primary">
+            @svg('lucide:plus', { width: 15, height: 15 })
+            Nouvel article
+          </a>
+        @end
+      </div>
+    </div>
+
+    <form method="GET" action="{{ route('products.index') }}" class="erp-filters">
+      <input
+        type="text"
+        name="q"
+        value="{{ search }}"
+        placeholder="Rechercher par nom ou SKU..."
+        class="input"
+        style="max-width: 280px;"
+      />
+      <select name="type" class="input" style="max-width: 190px;">
+        <option value="">Tous les types</option>
+        @each(t in types)
+          <option value="{{ t }}" {{ typeFilter === t ? 'selected' : '' }}>
+            {{ typeLabels[t] }}
+          </option>
+        @end
+      </select>
+      <select name="low_stock" class="input" style="max-width: 220px;">
+        <option value="">Tous les niveaux de stock</option>
+        <option value="1" {{ lowStockOnly ? 'selected' : '' }}>Stock faible uniquement</option>
+      </select>
+      <button type="submit" class="btn btn--secondary btn--sm">
+        @svg('lucide:search', { width: 14, height: 14 })
+        Filtrer
+      </button>
+      @if(search || typeFilter || lowStockOnly)
+        <a href="{{ route('products.index') }}" class="btn btn--secondary btn--sm">Réinitialiser</a>
+      @end
+    </form>
+
+    <div class="erp-card erp-card--flush">
+      <div class="erp-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Désignation</th>
+              <th>Type</th>
+              <th>Prix vente HT</th>
+              <th>TVA</th>
+              <th>Stock</th>
+              <th>Statut</th>
+              @can('manageStock')
+                <th style="text-align: right;">Actions</th>
+              @end
+            </tr>
+          </thead>
+          <tbody>
+            @each(product in products)
+              <tr>
+                <td class="mono">{{ product.sku }}</td>
+                <td>
+                  <div style="font-weight: 500;">{{ product.name }}</div>
+                  <div style="font-size: 12px; color: var(--muted);">
+                    Unité : {{ product.unit }}
+                  </div>
+                </td>
+                <td><span class="erp-badge">{{ product.typeLabel }}</span></td>
+                <td class="mono">{{ formatMoney(product.unitPrice, settings.currency) }}</td>
+                <td class="mono">{{ product.vatRate }} %</td>
+                <td>
+                  @if(product.type === 'service')
+                    <span style="color: var(--muted);">—</span>
+                  @else
+                    <span
+                      class="mono"
+                      style="{{
+                        product.isLowStock
+                          ? 'color: var(--danger); font-weight: 600;'
+                          : ''
+                      }}"
+                    >
+                      {{ product.stockQuantity }} {{ product.unit }}
+                    </span>
+                    @if(product.isLowStock)
+                      <span class="erp-badge erp-badge--danger">
+                        Alerte ≤ {{ product.stockAlertThreshold }}
+                      </span>
+                    @end
+                  @end
+                </td>
+                <td>
+                  @if(product.isActive)
+                    <span class="erp-badge erp-badge--ok">Actif</span>
+                  @else
+                    <span class="erp-badge erp-badge--muted">Inactif</span>
+                  @end
+                </td>
+                @can('manageStock')
+                  <td>
+                    <div class="erp-actions">
+                      <a
+                        href="{{ route('products.edit', { id: product.id }) }}"
+                        class="btn btn--secondary btn--sm"
+                      >
+                        Modifier
+                      </a>
+                    </div>
+                  </td>
+                @end
+              </tr>
+            @else
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 32px; color: var(--muted);">
+                  Aucun article dans le catalogue.
+                </td>
+              </tr>
+            @end
+          </tbody>
+        </table>
+      </div>
+    </div>
+  @end
+@end

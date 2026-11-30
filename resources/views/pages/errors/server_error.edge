@@ -1,0 +1,25 @@
+@layouts.marketing()
+  <div class="home">
+    <article class="prose-card">
+      <div class="pc-top">
+        <span class="pc-status tag" style="color: var(--danger);">
+          <span class="dot"></span>
+          Erreur {{ error.code || 500 }}
+        </span>
+      </div>
+      <div class="pc-lead">
+        <span>Une erreur est survenue.</span>
+        <em>Le serveur a rencontré un problème inattendu.</em>
+      </div>
+      <p class="pc-para">
+        Réessayez dans un instant. Si le problème persiste, contactez votre administrateur.
+      </p>
+      <div style="margin-top: 22px;">
+        @link({ route: 'dashboard', class: 'btn btn--primary' })
+          @svg('lucide:arrow-left', { width: 15, height: 15 })
+          Retour au tableau de bord
+        @end
+      </div>
+    </article>
+  </div>
+@end

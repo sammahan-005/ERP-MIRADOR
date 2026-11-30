@@ -1,0 +1,80 @@
+@layouts.auth()
+  <h1 class="auth__title">Créer votre compte</h1>
+  <p class="auth__sub">Renseignez vos informations pour accéder à l'ERP.</p>
+  @form({
+    route: 'new_account.store',
+    method: 'POST',
+    class: 'auth__form',
+    'x-data': '{ submitting: false }',
+    'x-on:submit': 'submitting = true',
+  })
+    @field.root({ name: 'fullName' })
+      @!field.label({ text: 'Nom complet' })
+      @!input.control({ autocomplete: 'name', placeholder: 'Jean Dupont', required: true })
+      @!field.error()
+    @end
+
+    @field.root({ name: 'email' })
+      @!field.label({ text: 'Adresse e-mail' })
+      @!input.control({
+        type: 'email',
+        autocomplete: 'email',
+        placeholder: 'vous@entreprise.com',
+        required: true,
+      })
+      @!field.error()
+    @end
+
+    @if(roles)
+      @field.root({ name: 'role' })
+        @!field.label({ text: 'Profil / Rôle' })
+        <select name="role" class="input">
+          @each(r in roles)
+            <option value="{{ r }}" {{ old('role', 'admin') === r ? 'selected' : '' }}>
+              {{ roleLabels[r] }}
+            </option>
+          @end
+        </select>
+        @!field.error()
+      @end
+    @end
+
+    @field.root({ name: 'password' })
+      @!field.label({ text: 'Mot de passe' })
+      @!input.control({
+        type: 'password',
+        autocomplete: 'new-password',
+        placeholder: 'Minimum 8 caractères',
+        required: true,
+      })
+      @!field.error()
+    @end
+
+    @field.root({ name: 'passwordConfirmation' })
+      @!field.label({ text: 'Confirmer le mot de passe' })
+      @!input.control({
+        type: 'password',
+        autocomplete: 'new-password',
+        placeholder: '••••••••',
+        required: true,
+      })
+      @!field.error()
+    @end
+
+    @!button({
+      text: 'Créer le compte',
+      type: 'submit',
+      block: true,
+      style: 'margin-top: 4px;',
+      'x-bind:disabled': 'submitting',
+      'x-text': "submitting ? 'Création…' : 'Créer le compte'",
+    })
+  @end
+
+  <p class="auth__foot">
+    Déjà un compte ?
+    @link({ route: 'session.create', class: 'il' })
+      Se connecter
+    @end
+  </p>
+@end

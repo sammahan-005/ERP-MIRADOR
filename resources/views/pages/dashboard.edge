@@ -1,0 +1,100 @@
+@layouts.app({ title: 'Tableau de bord' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">
+          Bonjour, {{ auth.user.fullName || auth.user.email }}
+        </h1>
+        <p class="erp-header__subtitle">
+          {{ settings.name }} · Rôle : <strong>{{ auth.user.roleLabel }}</strong>
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        @if(!todayAttendance)
+          @form({ route: 'hr.attendances.checkIn', method: 'POST' })
+            <button type="submit" class="btn btn--primary btn--sm">
+              @svg('lucide:log-in', { width: 14, height: 14 })
+              Pointer mon arrivée
+            </button>
+          @end
+        @elseif(!todayAttendance.checkOut)
+          @form({ route: 'hr.attendances.checkOut', method: 'POST' })
+            <button type="submit" class="btn btn--secondary btn--sm">
+              @svg('lucide:log-out', { width: 14, height: 14 })
+              Pointer mon départ (arrivé à {{ todayAttendance.checkIn }})
+            </button>
+          @end
+        @else
+          <span class="erp-badge erp-badge--ok">
+            Pointage du jour : {{ todayAttendance.checkIn }} → {{ todayAttendance.checkOut }}
+          </span>
+        @end
+      </div>
+    </div>
+
+    @if(auth.user.isAdmin || auth.user.isManager || auth.user.isAccountant)
+      <div class="erp-kpi-grid">
+        <div class="erp-kpi">
+          <div class="erp-kpi__label">CA Facturé TTC</div>
+          <div class="erp-kpi__value mono">{{ formatMoney(stats.totalInvoiced, settings.currency) }}</div>
+        </div>
+        <div class="erp-kpi">
+          <div class="erp-kpi__label">Reste à encaisser</div>
+          <div class="erp-kpi__value mono">{{ formatMoney(stats.totalUnpaid, settings.currency) }}</div>
+        </div>
+        <div class="erp-kpi">
+          <div class="erp-kpi__label">Alertes stock faible</div>
+          <div class="erp-kpi__value mono">{{ stats.lowStockCount }}</div>
+        </div>
+        <div class="erp-kpi">
+          <div class="erp-kpi__label">Congés en attente</div>
+          <div class="erp-kpi__value mono">{{ stats.pendingLeavesCount }}</div>
+        </div>
+      </div>
+    @elseif(auth.user.isSales)
+      <div class="erp-kpi-grid">
+        <div class="erp-kpi">
+          <div class="erp-kpi__label">Mon CA Facturé</div>
+          <div class="erp-kpi__value mono">{{ formatMoney(stats.myInvoiced, settings.currency) }}</div>
+        </div>
+        <div class="erp-kpi">
+          <div class="erp-kpi__label">Mon Pipeline ouvert</div>
+          <div class="erp-kpi__value mono">{{ formatMoney(stats.myPipelineValue, settings.currency) }}</div>
+        </div>
+        <div class="erp-kpi">
+          <div class="erp-kpi__label">Opportunités actives</div>
+          <div class="erp-kpi__value mono">{{ stats.myOpenOpps }}</div>
+        </div>
+      </div>
+    @elseif(auth.user.isWarehouse)
+      <div class="erp-kpi-grid">
+        <div class="erp-kpi">
+          <div class="erp-kpi__label">Articles en alerte stock</div>
+          <div class="erp-kpi__value mono">{{ stats.lowStockCount }}</div>
+        </div>
+        <div class="erp-kpi">
+          <div class="erp-kpi__label">Commandes à préparer</div>
+          <div class="erp-kpi__value mono">{{ stats.ordersToPrepare }}</div>
+        </div>
+      </div>
+    @end
+
+    <div class="erp-card">
+      <h2 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">Accès rapides</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        @can('accessSalesSpace')
+          <a href="{{ route('opportunities.index') }}" class="btn btn--secondary btn--sm">Pipeline d'opportunités</a>
+        @end
+        @can('SalesDocumentPolicy.create')
+          <a href="{{ route('sales.create') }}?type=quote" class="btn btn--secondary btn--sm">Nouveau devis</a>
+        @end
+        @can('viewCatalog')
+          <a href="{{ route('products.index') }}?low_stock=1" class="btn btn--secondary btn--sm">Stocks faibles</a>
+        @end
+        <a href="{{ route('hr.leaves.index') }}" class="btn btn--secondary btn--sm">Mes congés</a>
+        <a href="{{ route('hr.payroll.index') }}" class="btn btn--secondary btn--sm">Ma paie</a>
+        <a href="{{ route('account.edit') }}" class="btn btn--secondary btn--sm">Mon compte</a>
+      </div>
+    </div>
+  @end
+@end

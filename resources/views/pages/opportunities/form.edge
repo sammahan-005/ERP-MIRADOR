@@ -1,0 +1,148 @@
+@let(isEdit = Boolean(opportunity))
+@let(currentProb = Number(old('probability', opportunity?.probability ?? 20)))
+@let(probSteps = [
+  { val: 0, label: '0 % — Perdu' },
+  { val: 10, label: '10 % — Premier contact' },
+  { val: 20, label: '20 % — Prospect' },
+  { val: 40, label: '40 % — Qualifié' },
+  { val: 60, label: '60 % — Proposition envoyée' },
+  { val: 75, label: '75 % — Shortlist' },
+  { val: 80, label: '80 % — Négociation finale' },
+  { val: 90, label: '90 % — Accord verbal' },
+  { val: 100, label: '100 % — Gagné' },
+])
+@let(hasCurrentProb = probSteps.some((s) => s.val === currentProb))
+@layouts.app({ title: isEdit ? `Modifier ${opportunity.title}` : 'Nouvelle opportunité' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">
+          {{ isEdit ? `Modifier : ${opportunity.title}` : 'Nouvelle opportunité' }}
+        </h1>
+        <p class="erp-header__subtitle">
+          Qualifiez l'affaire commerciale et suivez son avancement jusqu'au devis.
+        </p>
+      </div>
+      <a href="{{ route('opportunities.index') }}" class="btn btn--secondary btn--sm">
+        @svg('lucide:arrow-left', { width: 14, height: 14 })
+        Retour au pipeline
+      </a>
+    </div>
+
+    <div class="erp-card">
+      @form({
+        route: isEdit ? 'opportunities.update' : 'opportunities.store',
+        params: isEdit ? { id: opportunity.id } : undefined,
+        method: 'POST',
+        class: 'form',
+      })
+        <div class="erp-grid">
+          @field.root({ name: 'title' })
+            @!field.label({ text: "Titre de l'opportunité" })
+            @!input.control({ value: old('title', opportunity?.title ?? ''), required: true })
+            @!field.error()
+          @end
+
+          @field.root({ name: 'partyId' })
+            @!field.label({ text: 'Client / Prospect' })
+            <select name="partyId" class="input" required>
+              <option value="">Sélectionner un client...</option>
+              @each(p in parties)
+                <option
+                  value="{{ p.id }}"
+                  {{ String(old('partyId', opportunity?.partyId ?? '')) === String(p.id) ? 'selected' : '' }}
+                >
+                  {{ p.code }} · {{ p.name }}
+                </option>
+              @end
+            </select>
+            @!field.error()
+          @end
+
+          @field.root({ name: 'stage' })
+            @!field.label({ text: 'Étape' })
+            <select name="stage" class="input" required>
+              @each(s in stages)
+                <option
+                  value="{{ s }}"
+                  {{ old('stage', opportunity?.stage ?? 'prospect') === s ? 'selected' : '' }}
+                >
+                  {{ stageLabels[s] }}
+                </option>
+              @end
+            </select>
+            @!field.error()
+          @end
+
+          @field.root({ name: 'estimatedAmount' })
+            @!field.label({ text: `Montant estimé (${settings.currency})` })
+            @!input.control({
+              type: 'number',
+              min: 0,
+              value: old('estimatedAmount', opportunity?.estimatedAmount ?? 0),
+              required: true,
+            })
+            @!field.error()
+          @end
+
+          @field.root({ name: 'probability' })
+            @!field.label({ text: 'Probabilité de succès (%)' })
+            <select name="probability" class="input" required>
+              @if(!hasCurrentProb)
+                <option value="{{ currentProb }}" selected>{{ currentProb }} %</option>
+              @end
+              @each(step in probSteps)
+                <option value="{{ step.val }}" {{ currentProb === step.val ? 'selected' : '' }}>
+                  {{ step.label }}
+                </option>
+              @end
+            </select>
+            @!field.error()
+          @end
+
+          @field.root({ name: 'expectedCloseDate' })
+            @!field.label({ text: 'Date de clôture prévue' })
+            @!input.control({
+              type: 'date',
+              value: old('expectedCloseDate', opportunity?.expectedCloseDate ? opportunity.expectedCloseDate.toISODate() : ''),
+            })
+            @!field.error()
+          @end
+
+          @if(salesUsers.length > 0)
+            @field.root({ name: 'userId' })
+              @!field.label({ text: 'Commercial responsable' })
+              <select name="userId" class="input">
+                @each(u in salesUsers)
+                  <option
+                    value="{{ u.id }}"
+                    {{ String(old('userId', opportunity?.userId ?? auth.user.id)) === String(u.id) ? 'selected' : '' }}
+                  >
+                    {{ u.fullName || u.email }}
+                  </option>
+                @end
+              </select>
+              @!field.error()
+            @end
+          @end
+        </div>
+
+        <div style="margin-top: 16px;">
+          @field.root({ name: 'notes' })
+            @!field.label({ text: 'Notes' })
+            @!textarea.control({ value: old('notes', opportunity?.notes ?? ''), rows: 3 })
+            @!field.error()
+          @end
+        </div>
+
+        <div class="erp-form-actions">
+          <a href="{{ route('opportunities.index') }}" class="btn btn--secondary">Annuler</a>
+          <button type="submit" class="btn btn--primary">
+            @svg('lucide:save', { width: 15, height: 15 })
+            {{ isEdit ? 'Enregistrer' : "Créer l'opportunité" }}
+          </button>
+        </div>
+      @end
+    </div>
+  @end
+@end

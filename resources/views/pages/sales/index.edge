@@ -1,0 +1,131 @@
+@layouts.app({ title: 'Ventes & Facturation' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Ventes & Facturation</h1>
+        <p class="erp-header__subtitle">
+          @if(auth.user && auth.user.isWarehouse)
+            Commandes clients à préparer et déstocker.
+          @elseif(auth.user && auth.user.isSales)
+            Vos devis, commandes et factures.
+          @else
+            Chaîne complète Devis → Commande → Facture et suivi des règlements.
+          @end
+        </p>
+      </div>
+      @can('SalesDocumentPolicy.create')
+        <div style="display: flex; gap: 8px;">
+          <a href="{{ route('sales.create') }}?type=quote" class="btn btn--secondary">
+            @svg('lucide:plus', { width: 15, height: 15 })
+            Nouveau devis
+          </a>
+          <a href="{{ route('sales.create') }}?type=invoice" class="btn btn--primary">
+            @svg('lucide:file-plus', { width: 15, height: 15 })
+            Nouvelle facture
+          </a>
+        </div>
+      @end
+    </div>
+
+    <form method="GET" action="{{ route('sales.index') }}" class="erp-filters">
+      <input
+        type="text"
+        name="q"
+        value="{{ search }}"
+        placeholder="Rechercher par numéro ou client..."
+        class="input"
+        style="max-width: 280px;"
+      />
+      @if(!auth.user || !auth.user.isWarehouse)
+        <select name="type" class="input" style="max-width: 200px;">
+          <option value="">Tous les documents</option>
+          @each(t in docTypes)
+            <option value="{{ t }}" {{ docTypeFilter === t ? 'selected' : '' }}>
+              {{ docTypeLabels[t] }}
+            </option>
+          @end
+        </select>
+      @end
+      @if(statuses)
+        <select name="status" class="input" style="max-width: 200px;">
+          <option value="">Tous les statuts</option>
+          @each(st in statuses)
+            <option value="{{ st }}" {{ statusFilter === st ? 'selected' : '' }}>
+              {{ statusLabels[st] }}
+            </option>
+          @end
+        </select>
+      @end
+      <button type="submit" class="btn btn--secondary btn--sm">
+        @svg('lucide:search', { width: 14, height: 14 })
+        Filtrer
+      </button>
+      @if(search || docTypeFilter || statusFilter)
+        <a href="{{ route('sales.index') }}" class="btn btn--secondary btn--sm">Réinitialiser</a>
+      @end
+    </form>
+
+    <div class="erp-card erp-card--flush">
+      <div class="erp-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Numéro</th>
+              <th>Type</th>
+              <th>Client</th>
+              <th>Date</th>
+              <th>Total TTC</th>
+              <th>Payé</th>
+              <th>Statut</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @each(doc in documents)
+              <tr>
+                <td class="mono">
+                  <a href="{{ route('sales.show', { id: doc.id }) }}" style="font-weight: 600;">
+                    {{ doc.number }}
+                  </a>
+                </td>
+                <td><span class="erp-badge">{{ doc.docTypeLabel }}</span></td>
+                <td>{{ doc.party?.name || '—' }}</td>
+                <td class="mono">{{ formatDate(doc.issueDate) }}</td>
+                <td class="mono">{{ formatMoney(doc.totalTtc, settings.currency) }}</td>
+                <td class="mono">
+                  @if(doc.docType === 'invoice')
+                    {{ formatMoney(doc.amountPaid, settings.currency) }}
+                  @else
+                    —
+                  @end
+                </td>
+                <td>
+                  <span class="erp-badge" data-status="{{ doc.status }}">
+                    {{ doc.statusLabel }}
+                  </span>
+                </td>
+                <td>
+                  <div class="erp-actions">
+                    <a
+                      href="{{ route('sales.show', { id: doc.id }) }}"
+                      class="btn btn--secondary btn--sm"
+                    >
+                      Ouvrir
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            @else
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 32px; color: var(--muted);">
+                  Aucun document de vente.
+                </td>
+              </tr>
+            @end
+          </tbody>
+        </table>
+      </div>
+    </div>
+  @end
+@end
+

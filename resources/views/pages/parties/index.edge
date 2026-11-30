@@ -1,0 +1,121 @@
+@layouts.app({ title: 'Tiers' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Tiers (Clients & Fournisseurs)</h1>
+        <p class="erp-header__subtitle">
+          @if(auth.user && auth.user.isSales)
+            Vos clients et prospects attribués.
+          @else
+            Référentiel unifié des clients et fournisseurs de l'entreprise.
+          @end
+        </p>
+      </div>
+      @can('PartyPolicy.create')
+        <a href="{{ route('parties.create') }}" class="btn btn--primary">
+          @svg('lucide:plus', { width: 15, height: 15 })
+          
+          Nouveau tiers
+
+        </a>
+      @end
+    </div>
+
+    <form method="GET" action="{{ route('parties.index') }}" class="erp-filters">
+      <input
+        type="text"
+        name="q"
+        value="{{ search }}"
+        placeholder="Rechercher par nom, code, téléphone, ville..."
+        class="input"
+        style="max-width: 300px;"
+      />
+      <select name="type" class="input" style="max-width: 220px;">
+        <option value="">Tous les types</option>
+        @each(t in types)
+          <option value="{{ t }}" {{ typeFilter === t ? 'selected' : '' }}>
+            {{ typeLabels[t] }}
+          </option>
+        @end
+      </select>
+      <button type="submit" class="btn btn--secondary btn--sm">
+        @svg('lucide:search', { width: 14, height: 14 })
+        
+        Filtrer
+
+      </button>
+      @if(search || typeFilter)
+        <a href="{{ route('parties.index') }}" class="btn btn--secondary btn--sm">Réinitialiser</a>
+      @end
+    </form>
+
+    <div class="erp-card erp-card--flush">
+      <div class="erp-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Nom / Raison sociale</th>
+              <th>Type</th>
+              <th>Contact</th>
+              <th>Ville</th>
+              <th>Commercial</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @each(party in parties)
+              <tr>
+                <td class="mono">{{ party.code }}</td>
+                <td>
+                  <a href="{{ route('parties.show', { id: party.id }) }}" style="font-weight: 500;">
+                    {{ party.name }}
+                  </a>
+                </td>
+                <td><span class="erp-badge">{{ party.typeLabel }}</span></td>
+                <td>
+                  <div>{{ party.phone || '—' }}</div>
+                  @if(party.email)
+                    <div style="font-size: 12.5px; color: var(--muted);">{{ party.email }}</div>
+                  @end
+                </td>
+                <td>{{ party.city || '—' }}</td>
+                <td>
+                  {{
+                    party.assignedUser
+                      ? party.assignedUser.fullName || party.assignedUser.email
+                      : '—'
+                  }}
+                </td>
+                <td>
+                  <div class="erp-actions">
+                    <a
+                      href="{{ route('parties.show', { id: party.id }) }}"
+                      class="btn btn--secondary btn--sm"
+                    >
+                      Voir
+                    </a>
+                    @can('PartyPolicy.update', party)
+                      <a
+                        href="{{ route('parties.edit', { id: party.id }) }}"
+                        class="btn btn--secondary btn--sm"
+                      >
+                        Modifier
+                      </a>
+                    @end
+                  </div>
+                </td>
+              </tr>
+            @else
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 32px; color: var(--muted);">
+                  Aucun tiers enregistré.
+                </td>
+              </tr>
+            @end
+          </tbody>
+        </table>
+      </div>
+    </div>
+  @end
+@end

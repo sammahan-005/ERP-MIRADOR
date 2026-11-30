@@ -1,0 +1,121 @@
+@layouts.app({ title: 'Personnel & RH' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Annuaire du Personnel</h1>
+        <p class="erp-header__subtitle">
+          Gestion des comptes employés, rôles RBAC et salaires de base (FCFA).
+        </p>
+      </div>
+      <a href="{{ route('hr.employees.create') }}" class="btn btn--primary">
+        @svg('lucide:user-plus', { width: 15, height: 15 })
+        
+        
+        Nouvel employé
+
+
+      </a>
+    </div>
+
+    <form method="GET" action="{{ route('hr.employees.index') }}" class="erp-filters">
+      <input
+        type="text"
+        name="q"
+        value="{{ search }}"
+        placeholder="Rechercher par nom, email, poste..."
+        class="input"
+        style="max-width: 280px;"
+      />
+      <select name="role" class="input" style="max-width: 220px;">
+        <option value="">Tous les rôles</option>
+        @each(r in roles)
+          <option value="{{ r }}" {{ roleFilter === r ? 'selected' : '' }}>
+            {{ roleLabels[r] }}
+          </option>
+        @end
+      </select>
+      <button type="submit" class="btn btn--secondary btn--sm">
+        @svg('lucide:search', { width: 14, height: 14 })
+        
+        
+        Filtrer
+
+
+      </button>
+      @if(search || roleFilter)
+        <a href="{{ route('hr.employees.index') }}" class="btn btn--secondary btn--sm">
+          Réinitialiser
+        </a>
+      @end
+    </form>
+
+    <div class="erp-card erp-card--flush">
+      <div class="erp-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Employé</th>
+              <th>Rôle</th>
+              <th>Poste / Département</th>
+              <th>Salaire de base</th>
+              <th>Statut</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @each(emp in employees)
+              <tr>
+                <td>
+                  <div style="font-weight: 500;">{{ emp.fullName || 'Sans nom' }}</div>
+                  <div style="font-size: 12.5px; color: var(--muted);">{{ emp.email }}</div>
+                </td>
+                <td><span class="erp-badge">{{ emp.roleLabel }}</span></td>
+                <td>
+                  <div>{{ emp.jobTitle || '—' }}</div>
+                  @if(emp.department)
+                    <div style="font-size: 12.5px; color: var(--muted);">{{ emp.department }}</div>
+                  @end
+                </td>
+                <td class="mono">{{ formatMoney(emp.baseSalary) }}</td>
+                <td>
+                  @if(emp.isActive)
+                    <span class="erp-badge erp-badge--ok">Actif</span>
+                  @else
+                    <span class="erp-badge erp-badge--muted">Désactivé</span>
+                  @end
+                </td>
+                <td>
+                  <div class="erp-actions">
+                    <a
+                      href="{{ route('hr.employees.edit', { id: emp.id }) }}"
+                      class="btn btn--secondary btn--sm"
+                    >
+                      Modifier
+                    </a>
+                    @if(auth.user && auth.user.id !== emp.id)
+                      @form({
+                        route: 'hr.employees.toggleActive',
+                        params: { id: emp.id },
+                        method: 'POST',
+                      })
+                        <button type="submit" class="btn btn--secondary btn--sm">
+                          {{ emp.isActive ? 'Désactiver' : 'Réactiver' }}
+                        </button>
+                      @end
+                    @end
+                  </div>
+                </td>
+              </tr>
+            @else
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 32px; color: var(--muted);">
+                  Aucun employé trouvé.
+                </td>
+              </tr>
+            @end
+          </tbody>
+        </table>
+      </div>
+    </div>
+  @end
+@end

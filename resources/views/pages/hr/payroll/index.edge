@@ -1,0 +1,196 @@
+@let(currentYear = Number(period.slice(0, 4)) || new Date().getFullYear())
+@let(months = [
+  { num: '01', name: 'Janvier' },
+  { num: '02', name: 'Février' },
+  { num: '03', name: 'Mars' },
+  { num: '04', name: 'Avril' },
+  { num: '05', name: 'Mai' },
+  { num: '06', name: 'Juin' },
+  { num: '07', name: 'Juillet' },
+  { num: '08', name: 'Août' },
+  { num: '09', name: 'Septembre' },
+  { num: '10', name: 'Octobre' },
+  { num: '11', name: 'Novembre' },
+  { num: '12', name: 'Décembre' },
+])
+@let(periodOptions = [currentYear, currentYear - 1].flatMap((y) =>
+  months.slice().reverse().map((m) => ({ value: `${y}-${m.num}`, label: `${m.name} ${y} (${y}-${m.num})` }))
+))
+@layouts.app({ title: 'Paie & Avances' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Paie &amp; Avances ({{ period }})</h1>
+        <p class="erp-header__subtitle">
+          @if(canManage)
+            Suivi des salaires, primes, avances et reste à payer mensuel en {{ settings.currency }}.
+          @else
+            Votre récapitulatif mensuel et l'historique de vos versements.
+          @end
+        </p>
+      </div>
+      <form method="GET" action="{{ route('hr.payroll.index') }}" style="display: flex; gap: 8px; align-items: center;">
+        <select name="period" class="input" onchange="this.form.submit()">
+          @each(p in periodOptions)
+            <option value="{{ p.value }}" {{ period === p.value ? 'selected' : '' }}>
+              {{ p.label }}
+            </option>
+          @end
+        </select>
+        <button type="submit" class="btn btn--secondary btn--sm">Afficher</button>
+      </form>
+    </div>
+
+    @if(canManage)
+      <div class="erp-card" style="margin-bottom: 24px;">
+        <h2 style="font-size: 16px; font-weight: 600; margin-bottom: 14px;">
+          Enregistrer un versement ou une avance
+        </h2>
+        @form({ route: 'hr.payroll.store', method: 'POST', class: 'form' })
+          <div class="erp-grid erp-grid--3">
+            @field.root({ name: 'userId' })
+              @!field.label({ text: 'Employé' })
+              <select name="userId" class="input" required>
+                <option value="">Sélectionner...</option>
+                @each(emp in employees)
+                  <option value="{{ emp.id }}">
+                    {{ emp.fullName || emp.email }} ({{ formatMoney(emp.baseSalary, settings.currency) }})
+                  </option>
+                @end
+              </select>
+              @!field.error()
+            @end
+
+            @field.root({ name: 'type' })
+              @!field.label({ text: 'Type' })
+              <select name="type" class="input" required>
+                @each(t in payrollTypes)
+                  <option value="{{ t }}">{{ payrollTypeLabels[t] }}</option>
+                @end
+              </select>
+              @!field.error()
+            @end
+
+            @field.root({ name: 'period' })
+              @!field.label({ text: 'Période mensuelle' })
+              <select name="period" class="input" required>
+                @each(p in periodOptions)
+                  <option value="{{ p.value }}" {{ period === p.value ? 'selected' : '' }}>
+                    {{ p.label }}
+                  </option>
+                @end
+              </select>
+              @!field.error()
+            @end
+
+            @field.root({ name: 'amount' })
+              @!field.label({ text: `Montant (${settings.currency})` })
+              @!input.control({ type: 'number', min: 1, required: true })
+              @!field.error()
+            @end
+
+            @field.root({ name: 'paidAt' })
+              @!field.label({ text: 'Date de paiement' })
+              @!input.control({ type: 'date', value: today, required: true })
+              @!field.error()
+            @end
+
+            @field.root({ name: 'method' })
+              @!field.label({ text: 'Mode de paiement' })
+              <select name="method" class="input" required>
+                @each(m in paymentMethods)
+                  <option value="{{ m }}">{{ paymentMethodLabels[m] }}</option>
+                @end
+              </select>
+              @!field.error()
+            @end
+          </div>
+          <div style="margin-top: 14px;">
+            @field.root({ name: 'notes' })
+              @!field.label({ text: 'Notes' })
+              @!input.control({ placeholder: 'Optionnel' })
+              @!field.error()
+            @end
+          </div>
+          <div class="erp-form-actions">
+            <button type="submit" class="btn btn--primary">Enregistrer l'opération</button>
+          </div>
+        @end
+      </div>
+    @end
+
+    <div class="erp-card erp-card--flush" style="margin-bottom: 24px;">
+      <div style="padding: 16px 20px; border-bottom: 1px solid var(--line);">
+        <h2 style="font-size: 16px; font-weight: 600;">Récapitulatif de la période {{ period }}</h2>
+      </div>
+      <div class="erp-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Employé</th>
+              <th>Salaire de base</th>
+              <th>Primes</th>
+              <th>Avances</th>
+              <th>Salaires versés</th>
+              <th>Reste à payer</th>
+            </tr>
+          </thead>
+          <tbody>
+            @each(s in summaries)
+              <tr>
+                <td style="font-weight: 500;">{{ s.user.fullName || s.user.email }}</td>
+                <td class="mono">{{ formatMoney(s.baseSalary, settings.currency) }}</td>
+                <td class="mono">{{ formatMoney(s.bonuses, settings.currency) }}</td>
+                <td class="mono">{{ formatMoney(s.advances, settings.currency) }}</td>
+                <td class="mono">{{ formatMoney(s.salariesPaid, settings.currency) }}</td>
+                <td class="mono" style="font-weight: 600;">
+                  {{ formatMoney(s.remainingToPay, settings.currency) }}
+                </td>
+              </tr>
+            @end
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="erp-card erp-card--flush">
+      <div style="padding: 16px 20px; border-bottom: 1px solid var(--line);">
+        <h2 style="font-size: 16px; font-weight: 600;">Opérations de la période {{ period }}</h2>
+      </div>
+      <div class="erp-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              @if(canManage)
+                <th>Employé</th>
+              @end
+              <th>Type</th>
+              <th>Montant</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            @each(e in entries)
+              <tr>
+                <td class="mono">{{ formatDate(e.paidAt) }}</td>
+                @if(canManage)
+                  <td>{{ e.user?.fullName || e.user?.email }}</td>
+                @end
+                <td><span class="erp-badge">{{ e.typeLabel }}</span></td>
+                <td class="mono">{{ formatMoney(e.amount, settings.currency) }}</td>
+                <td>{{ e.notes || '—' }}</td>
+              </tr>
+            @else
+              <tr>
+                <td colspan="5" style="text-align: center; padding: 24px; color: var(--muted);">
+                  Aucune opération sur cette période.
+                </td>
+              </tr>
+            @end
+          </tbody>
+        </table>
+      </div>
+    </div>
+  @end
+@end

@@ -1,0 +1,96 @@
+@let(currentVat = Number(old('defaultVatRate', setting.defaultVatRate)))
+@let(baseVats = [0, 5, 10, 18, 19, 20])
+@let(vatOptions = baseVats.includes(currentVat) ? baseVats : [...baseVats, currentVat].sort((a, b) => a - b))
+@layouts.app({ title: 'Paramètres entreprise' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Paramètres de l'entreprise</h1>
+        <p class="erp-header__subtitle">
+          Identité légale, devise et taux de TVA par défaut utilisés sur vos devis et factures.
+        </p>
+      </div>
+    </div>
+
+    <div class="erp-card">
+      @form({ route: 'settings.company.update', method: 'POST', class: 'form' })
+        <div class="erp-grid">
+          @field.root({ name: 'name' })
+            @!field.label({ text: "Nom de l'entreprise" })
+            @!input.control({ value: old('name', setting.name), required: true })
+            @!field.error()
+          @end
+          @field.root({ name: 'taxId' })
+            @!field.label({ text: 'NIU / Numéro fiscal (RC / NIF)' })
+            @!input.control({ value: old('taxId', setting.taxId ?? '') })
+            @!field.error()
+          @end
+          @field.root({ name: 'email' })
+            @!field.label({ text: 'Email de contact' })
+            @!input.control({ type: 'email', value: old('email', setting.email ?? '') })
+            @!field.error()
+          @end
+          @field.root({ name: 'phone' })
+            @!field.label({ text: 'Téléphone' })
+            @!input.control({ value: old('phone', setting.phone ?? '') })
+            @!field.error()
+          @end
+          @field.root({ name: 'currency' })
+            @!field.label({ text: 'Devise principale' })
+            <select name="currency" class="input">
+              @each(curr in ['XAF', 'XOF', 'EUR', 'USD'])
+                <option
+                  value="{{ curr }}"
+                  {{ old('currency', setting.currency) === curr ? 'selected' : '' }}
+                >
+                  {{ curr }}
+                  {{ curr === 'XAF' || curr === 'XOF' ? '(FCFA)' : '' }}
+                </option>
+              @end
+            </select>
+            @!field.error()
+          @end
+          @field.root({ name: 'defaultVatRate' })
+            @!field.label({ text: 'Taux de TVA par défaut (%)' })
+            <select name="defaultVatRate" class="input" required>
+              @each(rate in vatOptions)
+                <option value="{{ rate }}" {{ currentVat === rate ? 'selected' : '' }}>
+                  {{ rate }} % {{ rate === 0 ? '(Exonéré)' : '' }}
+                </option>
+              @end
+            </select>
+            @!field.error()
+          @end
+        </div>
+
+        <div style="margin-top: 16px;">
+          @field.root({ name: 'address' })
+            @!field.label({ text: 'Adresse complète' })
+            @!textarea.control({ value: old('address', setting.address ?? ''), rows: 2 })
+            @!field.error()
+          @end
+        </div>
+
+        <div style="margin-top: 16px;">
+          @field.root({ name: 'invoiceFooter' })
+            @!field.label({
+              text: 'Pied de page des factures / devis (RIB, mentions légales)',
+            })
+            @!textarea.control({
+              value: old('invoiceFooter', setting.invoiceFooter ?? ''),
+              rows: 3,
+            })
+            @!field.error()
+          @end
+        </div>
+
+        <div class="erp-form-actions">
+          <button type="submit" class="btn btn--primary">
+            @svg('lucide:save', { width: 15, height: 15 })
+            Enregistrer les paramètres
+          </button>
+        </div>
+      @end
+    </div>
+  @end
+@end

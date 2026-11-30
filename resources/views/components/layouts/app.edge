@@ -1,0 +1,187 @@
+{{--
+  Layout applicatif inspiré d'Odoo :
+  barre de navigation supérieure (apps + menus déroulants + systray),
+  puis le contenu de la page (panneau de contrôle + vue).
+  IMPORTANT (Edge) : une directive @xxx n'est interprétée que si elle est
+  seule en début de ligne. Ne jamais l'écrire au milieu d'une ligne HTML.
+--}}
+@let(pageTitle = $props.get('title'))
+@let(canSalesSpace = await bouncer.can('accessSalesSpace'))
+@let(canPipeline = await bouncer.can('OpportunityPolicy.viewAny'))
+@let(canParties = await bouncer.can('PartyPolicy.viewAny'))
+@let(canSales = await bouncer.can('SalesDocumentPolicy.viewAny'))
+@let(canCatalog = await bouncer.can('viewCatalog'))
+@let(canEmployees = await bouncer.can('manageEmployees'))
+@let(canSettings = await bouncer.can('manageSettings'))
+@let(showSalesMenu = canSalesSpace || canPipeline || canParties || canSales)
+<!DOCTYPE html>
+<html
+  lang="fr"
+  data-theme="{{
+    request.plainCookie('app_theme', {
+      defaultValue: 'light',
+      encoded: false,
+    })
+  }}"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ pageTitle ? `${pageTitle} — MIRADOR` : 'MIRADOR' }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap"
+      rel="stylesheet"
+    />
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('dumper')
+  </head>
+  <body class="o-webclient">
+    <header class="o-navbar" x-data="{ mobile: false }" x-on:keydown.escape.window="mobile = false">
+      <button
+        type="button"
+        class="o-navbar__burger"
+        aria-label="Ouvrir le menu"
+        aria-controls="o-main-menu"
+        x-bind:aria-expanded="mobile"
+        x-on:click="mobile = !mobile"
+      >
+        @svg('lucide:menu', { width: 18, height: 18 })
+      </button>
+
+      <a href="{{ route('dashboard') }}" class="o-navbar__apps" title="Accueil" aria-label="Accueil">
+        @svg('lucide:compass', { width: 18, height: 18 })
+      </a>
+      <a href="{{ route('dashboard') }}" class="o-navbar__brand">MIRADOR</a>
+
+      <nav class="o-navbar__menu" id="o-main-menu" aria-label="Navigation principale" x-bind:data-open="mobile">
+        @navLink({ route: 'dashboard', class: 'o-menu__item' })
+          Tableau de bord
+        @end
+
+        @if(showSalesMenu)
+          <div class="o-menu__group" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+            <button type="button" class="o-menu__item o-menu__toggle" x-on:click="open = !open" x-bind:aria-expanded="open">
+              Ventes
+              @svg('lucide:chevron-down', { width: 14, height: 14 })
+            </button>
+            <div class="o-dropdown" x-show="open" x-cloak>
+              @if(canSalesSpace)
+                @navLink({ route: 'sales_space.index', class: 'o-dropdown__item' })
+                  Espace commercial
+                @end
+              @end
+              @if(canPipeline)
+                @navLink({ route: 'opportunities.index', class: 'o-dropdown__item' })
+                  Pipeline
+                @end
+              @end
+              @if(canSales)
+                @navLink({ route: 'sales.index', class: 'o-dropdown__item' })
+                  Devis, commandes &amp; factures
+                @end
+              @end
+              @if(canParties)
+                <div class="o-dropdown__divider"></div>
+                @navLink({ route: 'parties.index', class: 'o-dropdown__item' })
+                  Clients &amp; fournisseurs
+                @end
+              @end
+            </div>
+          </div>
+        @end
+
+        @if(canCatalog)
+          <div class="o-menu__group" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+            <button type="button" class="o-menu__item o-menu__toggle" x-on:click="open = !open" x-bind:aria-expanded="open">
+              Inventaire
+              @svg('lucide:chevron-down', { width: 14, height: 14 })
+            </button>
+            <div class="o-dropdown" x-show="open" x-cloak>
+              @navLink({ route: 'products.index', class: 'o-dropdown__item' })
+                Articles &amp; stocks
+              @end
+              @navLink({ route: 'stock_movements.index', class: 'o-dropdown__item' })
+                Mouvements de stock
+              @end
+            </div>
+          </div>
+        @end
+
+        <div class="o-menu__group" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+          <button type="button" class="o-menu__item o-menu__toggle" x-on:click="open = !open" x-bind:aria-expanded="open">
+            Ressources humaines
+            @svg('lucide:chevron-down', { width: 14, height: 14 })
+          </button>
+          <div class="o-dropdown" x-show="open" x-cloak>
+            @if(canEmployees)
+              @navLink({ route: 'hr.employees.index', class: 'o-dropdown__item' })
+                Employés
+              @end
+              <div class="o-dropdown__divider"></div>
+            @end
+            @navLink({ route: 'hr.leaves.index', class: 'o-dropdown__item' })
+              Congés
+            @end
+            @navLink({ route: 'hr.attendances.index', class: 'o-dropdown__item' })
+              Présences
+            @end
+            @navLink({ route: 'hr.payroll.index', class: 'o-dropdown__item' })
+              Paie &amp; avances
+            @end
+          </div>
+        </div>
+
+        @if(canSettings)
+          @navLink({ route: 'settings.company.edit', class: 'o-menu__item' })
+            Configuration
+          @end
+        @end
+      </nav>
+
+      <div class="o-navbar__systray">
+        @!themeToggle()
+        @if(auth.user)
+          <div class="o-menu__group o-user" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+            <button
+              type="button"
+              class="o-user__toggle"
+              x-on:click="open = !open"
+              x-bind:aria-expanded="open"
+              aria-label="Menu utilisateur"
+              title="{{ auth.user.email }}"
+            >
+              <span class="o-avatar" aria-hidden="true">
+                {{ (auth.user.fullName || auth.user.email).substring(0, 1).toUpperCase() }}
+              </span>
+              <span class="o-user__name">{{ auth.user.fullName || auth.user.email }}</span>
+            </button>
+            <div class="o-dropdown o-dropdown--end" x-show="open" x-cloak>
+              <div class="o-dropdown__header">
+                <strong>{{ auth.user.fullName || auth.user.email }}</strong>
+                <span>{{ auth.user.email }}</span>
+                <span class="o-dropdown__role">{{ roleLabel(auth.user.role) }}</span>
+              </div>
+              <div class="o-dropdown__divider"></div>
+              @navLink({ route: 'account.edit', class: 'o-dropdown__item' })
+                @svg('lucide:user-cog', { width: 15, height: 15 })
+                Mon compte
+              @end
+              <div class="o-dropdown__divider"></div>
+              @form({ route: 'session.destroy', method: 'POST' })
+                <button type="submit" class="o-dropdown__item">
+                  @svg('lucide:log-out', { width: 15, height: 15 })
+                  Déconnexion
+                </button>
+              @end
+            </div>
+          </div>
+        @end
+      </div>
+    </header>
+
+    <main class="o-action-manager">{{{ await $slots.main() }}}</main>
+    @include('partials/flash_alerts')
+  </body>
+</html>

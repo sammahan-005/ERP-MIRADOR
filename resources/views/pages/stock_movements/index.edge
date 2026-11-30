@@ -1,0 +1,138 @@
+@let(movementReasons = [
+  'Réapprovisionnement fournisseur',
+  'Livraison client / Vente',
+  'Inventaire périodique',
+  'Retour client',
+  'Retour fournisseur',
+  'Casse / Perte / Avarie',
+  'Consommation interne',
+  "Correction d'erreur de saisie",
+])
+@layouts.app({ title: 'Journal des stocks' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Journal des mouvements de stock</h1>
+        <p class="erp-header__subtitle">
+          Historique des entrées, sorties et ajustements d'inventaire.
+        </p>
+      </div>
+      <a href="{{ route('products.index') }}" class="btn btn--secondary btn--sm">
+        @svg('lucide:arrow-left', { width: 14, height: 14 })
+        Retour au catalogue
+      </a>
+    </div>
+    @can('manageStock')
+      <div class="erp-card" style="margin-bottom: 24px;">
+        <h2 style="font-size: 16px; font-weight: 600; margin-bottom: 14px;">
+          Enregistrer un mouvement
+        </h2>
+        @form({ route: 'stock_movements.store', method: 'POST', class: 'form' })
+          <div class="erp-grid erp-grid--3">
+            @field.root({ name: 'productId' })
+              @!field.label({ text: 'Produit' })
+              <select name="productId" class="input" required>
+                <option value="">Sélectionner un produit...</option>
+                @each(p in products)
+                  <option value="{{ p.id }}" {{ selectedProductId === p.id ? 'selected' : '' }}>
+                    {{ p.sku }} · {{ p.name }} (Stock: {{ p.stockQuantity }})
+                  </option>
+                @end
+              </select>
+              @!field.error()
+            @end
+            @field.root({ name: 'type' })
+              @!field.label({ text: 'Type de mouvement' })
+              <select name="type" class="input" required>
+                @each(t in movementTypes)
+                  <option value="{{ t }}">
+                    {{
+                      t === 'adjustment'
+                        ? 'Ajustement (nouveau stock réel)'
+                        : movementLabels[t]
+                    }}
+                  </option>
+                @end
+              </select>
+              @!field.error()
+            @end
+            @field.root({ name: 'quantity' })
+              @!field.label({ text: 'Quantité' })
+              @!input.control({ type: 'number', min: 0, value: 1, required: true })
+              @!field.error()
+            @end
+            @field.root({ name: 'reference' })
+              @!field.label({ text: 'Référence (BL, Facture...)' })
+              @!input.control({ placeholder: 'Ex: BL-2026-012' })
+              @!field.error()
+            @end
+            @field.root({ name: 'reason' })
+              @!field.label({ text: 'Motif' })
+              <select name="reason" class="input">
+                <option value="">Sélectionner un motif...</option>
+                @each(r in movementReasons)
+                  <option value="{{ r }}">{{ r }}</option>
+                @end
+              </select>
+              @!field.error()
+            @end
+
+            <div style="display: flex; align-items: flex-end;">
+              <button type="submit" class="btn btn--primary" style="width: 100%;">
+                @svg('lucide:check', { width: 15, height: 15 })
+                Valider le mouvement
+              </button>
+            </div>
+          </div>
+        @end
+      </div>
+    @end
+
+    <div class="erp-card erp-card--flush">
+      <div class="erp-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Produit</th>
+              <th>Type</th>
+              <th>Quantité</th>
+              <th>Avant → Après</th>
+              <th>Référence / Motif</th>
+              <th>Opérateur</th>
+            </tr>
+          </thead>
+          <tbody>
+            @each(m in movements)
+              <tr>
+                <td class="mono">{{ formatDate(m.createdAt) }}</td>
+                <td>
+                  <div style="font-weight: 500;">{{ m.product?.name || '—' }}</div>
+                  <div class="mono" style="font-size: 12px; color: var(--muted);">
+                    {{ m.product?.sku || '' }}
+                  </div>
+                </td>
+                <td><span class="erp-badge">{{ m.typeLabel }}</span></td>
+                <td class="mono">{{ m.quantity }}</td>
+                <td class="mono">{{ m.previousStock }} → {{ m.newStock }}</td>
+                <td>
+                  <div>{{ m.reference || '—' }}</div>
+                  @if(m.reason)
+                    <div style="font-size: 12.5px; color: var(--muted);">{{ m.reason }}</div>
+                  @end
+                </td>
+                <td>{{ m.user ? m.user.fullName || m.user.email : 'Système' }}</td>
+              </tr>
+            @else
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 32px; color: var(--muted);">
+                  Aucun mouvement de stock enregistré.
+                </td>
+              </tr>
+            @end
+          </tbody>
+        </table>
+      </div>
+    </div>
+  @end
+@end

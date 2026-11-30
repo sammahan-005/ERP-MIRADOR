@@ -1,0 +1,176 @@
+@let(timeSlots = [
+  '06:00', '06:30', '07:00', '07:30', '08:00', '08:30', '09:00', '09:30',
+  '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30',
+  '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00', '17:30',
+  '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00',
+])
+@layouts.app({ title: 'Pointage' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Pointage quotidien</h1>
+        <p class="erp-header__subtitle">
+          Enregistrez votre arrivée et votre départ du jour ({{ todayIso }}).
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        @if(!todayRecord)
+          @form({ route: 'hr.attendances.checkIn', method: 'POST' })
+            <button type="submit" class="btn btn--primary">Pointer mon arrivée</button>
+          @end
+        @elseif(!todayRecord.checkOut)
+          @form({ route: 'hr.attendances.checkOut', method: 'POST' })
+            <button type="submit" class="btn btn--primary">
+              Pointer mon départ (arrivé à {{ todayRecord.checkIn }})
+            </button>
+          @end
+        @else
+          <span class="erp-badge erp-badge--ok">
+            Journée complète : {{ todayRecord.checkIn }} → {{ todayRecord.checkOut }}
+          </span>
+        @end
+      </div>
+    </div>
+
+    @if(canManage)
+      <div class="erp-card" style="margin-bottom: 24px;">
+        <h2 style="font-size: 16px; font-weight: 600; margin-bottom: 14px;">
+          Saisie / Correction RH
+        </h2>
+        @form({ route: 'hr.attendances.store', method: 'POST', class: 'form' })
+          <div class="erp-grid erp-grid--3">
+            @field.root({ name: 'userId' })
+              @!field.label({ text: 'Employé' })
+              <select name="userId" class="input" required>
+                @each(emp in employees)
+                  <option value="{{ emp.id }}">{{ emp.fullName || emp.email }}</option>
+                @end
+              </select>
+              @!field.error()
+            @end
+
+            @field.root({ name: 'workDate' })
+              @!field.label({ text: 'Date' })
+              @!input.control({ type: 'date', value: selectedDate, required: true })
+              @!field.error()
+            @end
+
+            @field.root({ name: 'status' })
+              @!field.label({ text: 'Statut' })
+              <select name="status" class="input" required>
+                @each(s in statuses)
+                  <option value="{{ s }}">{{ statusLabels[s] }}</option>
+                @end
+              </select>
+              @!field.error()
+            @end
+
+            @field.root({ name: 'checkIn' })
+              @!field.label({ text: 'Heure d\'arrivée' })
+              <select name="checkIn" class="input">
+                <option value="">Non renseignée</option>
+                @each(slot in timeSlots)
+                  <option value="{{ slot }}" {{ slot === '08:00' ? 'selected' : '' }}>
+                    {{ slot }}
+                  </option>
+                @end
+              </select>
+              @!field.error()
+            @end
+
+            @field.root({ name: 'checkOut' })
+              @!field.label({ text: 'Heure de départ' })
+              <select name="checkOut" class="input">
+                <option value="">Non renseignée</option>
+                @each(slot in timeSlots)
+                  <option value="{{ slot }}" {{ slot === '17:00' ? 'selected' : '' }}>
+                    {{ slot }}
+                  </option>
+                @end
+              </select>
+              @!field.error()
+            @end
+
+            <div style="display: flex; align-items: flex-end;">
+              <button type="submit" class="btn btn--primary" style="width: 100%;">
+                Enregistrer le pointage
+              </button>
+            </div>
+          </div>
+        @end
+      </div>
+
+      <div class="erp-card erp-card--flush" style="margin-bottom: 24px;">
+        <div style="padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center;">
+          <h2 style="font-size: 16px; font-weight: 600;">Feuille de présence ({{ selectedDate }})</h2>
+          <form method="GET" action="{{ route('hr.attendances.index') }}" style="display: flex; gap: 8px;">
+            <input type="date" name="date" value="{{ selectedDate }}" class="input" />
+            <button type="submit" class="btn btn--secondary btn--sm">Voir</button>
+          </form>
+        </div>
+        <div class="erp-table-wrap">
+          <table class="erp-table">
+            <thead>
+              <tr>
+                <th>Employé</th>
+                <th>Arrivée</th>
+                <th>Départ</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              @each(a in teamAttendances)
+                <tr>
+                  <td>{{ a.user?.fullName || a.user?.email }}</td>
+                  <td class="mono">{{ a.checkIn || '—' }}</td>
+                  <td class="mono">{{ a.checkOut || '—' }}</td>
+                  <td><span class="erp-badge" data-status="{{ a.status }}">{{ a.statusLabel }}</span></td>
+                </tr>
+              @else
+                <tr>
+                  <td colspan="4" style="text-align: center; padding: 24px; color: var(--muted);">
+                    Aucun pointage enregistré pour cette date.
+                  </td>
+                </tr>
+              @end
+            </tbody>
+          </table>
+        </div>
+      </div>
+    @end
+
+    <div class="erp-card erp-card--flush">
+      <div style="padding: 16px 20px; border-bottom: 1px solid var(--line);">
+        <h2 style="font-size: 16px; font-weight: 600;">Mon historique récent</h2>
+      </div>
+      <div class="erp-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Arrivée</th>
+              <th>Départ</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            @each(a in myHistory)
+              <tr>
+                <td class="mono">{{ formatDate(a.workDate) }}</td>
+                <td class="mono">{{ a.checkIn || '—' }}</td>
+                <td class="mono">{{ a.checkOut || '—' }}</td>
+                <td><span class="erp-badge" data-status="{{ a.status }}">{{ a.statusLabel }}</span></td>
+              </tr>
+            @else
+              <tr>
+                <td colspan="4" style="text-align: center; padding: 24px; color: var(--muted);">
+                  Aucun pointage enregistré.
+                </td>
+              </tr>
+            @end
+          </tbody>
+        </table>
+      </div>
+    </div>
+  @end
+@end

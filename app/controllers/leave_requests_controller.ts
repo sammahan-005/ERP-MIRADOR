@@ -1,0 +1,83 @@
+import type { HttpContext } from '@adonisjs/core/http'
+import { DateTime } from 'luxon'
+import LeaveRequest, { LEAVE_TYPES, LEAVE_TYPE_LABELS } from '#models/leave_request'
+import { manageHrDecisions } from '#abilities/main'
+import { leaveRequestValidator } from '#validators/leave_request'
+
+export default class LeaveRequestsController {
+  async index({ view, auth, bouncer }: HttpContext) {
+    const user = auth.user!
+    const canDecide = await bouncer.allows(manageHrDecisions)
+
+    const myLeaves = await LeaveRequest.query()
+      .where('user_id', user.id)
+      .preload('approver')
+      .orderBy('created_at', 'desc')
+
+    const teamLeaves = canDecide
+      ? await LeaveRequest.query()
+          .preload('user')
+          .preload('approver')
+          .orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
+          .orderBy('created_at', 'desc')
+      : []
+
+    return view.render('pages/hr/leaves/index', {
+      myLeaves,
+      teamLeaves,
+      canDecide,
+      leaveTypes: LEAVE_TYPES,
+      leaveTypeLabels: LEAVE_TYPE_LABELS,
+      today: DateTime.now().toISODate(),
+    })
+  }
+
+  async store({ request, response, session, auth }: HttpContext) {
+    const payload = await request.validateUsing(leaveRequestValidator)
+
+    const start = DateTime.fromISO(payload.startDate)
+    const end = DateTime.fromISO(payload.endDate)
+
+    if (!start.isValid || !end.isValid || end < start) {
+      session.flash('error', 'Les dates de congé sont invalides.')
+      return response.redirect().back()
+    }
+
+    const daysCount = Math.max(1, Math.round(end.diff(start, 'days').days) + 1)
+
+    await LeaveRequest.create({
+      userId: auth.user!.id,
+      type: payload.type,
+      startDate: start,
+      endDate: end,
+      daysCount,
+      reason: payload.reason ?? null,
+      status: 'pending',
+    })
+
+    session.flash('success', 'Demande de congé envoyée.')
+    return response.redirect().toRoute('hr.leaves.index')
+  }
+
+  async decide({ params, request, response, session, auth, bouncer }: HttpContext) {
+    await bouncer.authorize(manageHrDecisions)
+
+    const leave = await LeaveRequest.findOrFail(params.id)
+    const decision = request.input('decision') as string
+    if (decision !== 'approved' && decision !== 'rejected') {
+      session.flash('error', 'Décision invalide.')
+      return response.redirect().back()
+    }
+
+    leave.status = decision
+    leave.approvedBy = auth.user!.id
+    leave.decisionNote = (request.input('decisionNote', '') as string).trim() || null
+    await leave.save()
+
+    session.flash(
+      'success',
+      decision === 'approved' ? 'Demande de congé approuvée.' : 'Demande de congé refusée.'
+    )
+    return response.redirect().toRoute('hr.leaves.index')
+  }
+}
