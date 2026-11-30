@@ -2,11 +2,13 @@ import env from '#start/env'
 import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/lucid'
 
+const databaseUrl = env.get('DATABASE_URL')
+
 const dbConfig = defineConfig({
   /**
-   * Default connection used for all queries.
+   * Default connection used for all queries ('sqlite' en local, 'pg' en prod avec Neon).
    */
-  connection: 'sqlite',
+  connection: env.get('DB_CONNECTION') ?? (databaseUrl ? 'pg' : 'sqlite'),
 
   /**
    * Pretty-print SQL debug output in development logs.
@@ -15,12 +17,12 @@ const dbConfig = defineConfig({
 
   connections: {
     /**
-     * SQLite connection (default).
+     * SQLite connection (développement local).
      */
     sqlite: {
       client: 'better-sqlite3',
       connection: {
-        filename: app.tmpPath(env.get('DB_DATABASE')),
+        filename: app.tmpPath(env.get('DB_DATABASE') ?? 'db.sqlite3'),
       },
       useNullAsDefault: true,
       migrations: {
@@ -31,105 +33,43 @@ const dbConfig = defineConfig({
         enabled: true,
         rulesPaths: ['./database/schema_rules.js'],
       },
-      /**
-       * Emit SQL queries to the logger in development.
-       */
       debug: app.inDev,
     },
 
     /**
-     * PostgreSQL connection.
-     * Install package to switch: npm install pg
+     * PostgreSQL / Neon Serverless connection.
+     * Supporte directement DATABASE_URL fourni par Neon (avec SSL activé).
      */
-    // pg: {
-    //   client: 'pg',
-    //   connection: {
-    //     host: env.get('DB_HOST'),
-    //     port: env.get('DB_PORT'),
-    //     user: env.get('DB_USER'),
-    //     password: env.get('DB_PASSWORD'),
-    //     database: env.get('DB_DATABASE'),
-    //   },
-    //   migrations: {
-    //     naturalSort: true,
-    //     paths: ['database/migrations'],
-    //   },
-    //   schemaGeneration: {
-    //     enabled: true,
-    //     rulesPaths: ['./database/schema_rules.js'],
-    //   },
-    //   debug: app.inDev,
-    // },
-
-    /**
-     * MySQL / MariaDB connection.
-     * Install package to switch: npm install mysql2
-     */
-    // mysql: {
-    //   client: 'mysql2',
-    //   connection: {
-    //     host: env.get('DB_HOST'),
-    //     port: env.get('DB_PORT'),
-    //     user: env.get('DB_USER'),
-    //     password: env.get('DB_PASSWORD'),
-    //     database: env.get('DB_DATABASE'),
-    //   },
-    //   migrations: {
-    //     naturalSort: true,
-    //     paths: ['database/migrations'],
-    //   },
-    //   schemaGeneration: {
-    //     enabled: true,
-    //     rulesPaths: ['./database/schema_rules.js'],
-    //   },
-    //   debug: app.inDev,
-    // },
-
-    /**
-     * Microsoft SQL Server connection.
-     * Install package to switch: npm install tedious
-     */
-    // mssql: {
-    //   client: 'mssql',
-    //   connection: {
-    //     server: env.get('DB_HOST'),
-    //     port: env.get('DB_PORT'),
-    //     user: env.get('DB_USER'),
-    //     password: env.get('DB_PASSWORD'),
-    //     database: env.get('DB_DATABASE'),
-    //   },
-    //   migrations: {
-    //     naturalSort: true,
-    //     paths: ['database/migrations'],
-    //   },
-    //   schemaGeneration: {
-    //     enabled: true,
-    //     rulesPaths: ['./database/schema_rules.js'],
-    //   },
-    //   debug: app.inDev,
-    // },
-
-    /**
-     * libSQL (Turso) connection.
-     * Install package to switch: npm install @libsql/client
-     */
-    // libsql: {
-    //   client: 'libsql',
-    //   connection: {
-    //     url: env.get('LIBSQL_URL'),
-    //     authToken: env.get('LIBSQL_AUTH_TOKEN'),
-    //   },
-    //   useNullAsDefault: true,
-    //   migrations: {
-    //     naturalSort: true,
-    //     paths: ['database/migrations'],
-    //   },
-    //   schemaGeneration: {
-    //     enabled: true,
-    //     rulesPaths: ['./database/schema_rules.js'],
-    //   },
-    //   debug: app.inDev,
-    // },
+    pg: {
+      client: 'pg',
+      connection: databaseUrl
+        ? {
+            connectionString: databaseUrl,
+            ssl: env.get('DB_SSL') === false ? false : { rejectUnauthorized: false },
+          }
+        : {
+            host: env.get('DB_HOST', '127.0.0.1'),
+            port: env.get('DB_PORT', 5432),
+            user: env.get('DB_USER', 'postgres'),
+            password: env.get('DB_PASSWORD', ''),
+            database: env.get('DB_DATABASE', 'mirador'),
+            ssl: env.get('DB_SSL') ? { rejectUnauthorized: false } : false,
+          },
+      pool: {
+        min: 0,
+        max: 10,
+        idleTimeoutMillis: 30000,
+      },
+      migrations: {
+        naturalSort: true,
+        paths: ['database/migrations'],
+      },
+      schemaGeneration: {
+        enabled: true,
+        rulesPaths: ['./database/schema_rules.js'],
+      },
+      debug: app.inDev,
+    },
   },
 })
 
