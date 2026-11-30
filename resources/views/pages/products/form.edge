@@ -37,11 +37,13 @@
       })
         <div class="erp-grid">
           @field.root({ name: 'sku' })
-            @!field.label({ text: 'Référence (SKU)' })
+            @!field.label({
+              text: isEdit ? 'Référence (SKU)' : 'Référence (SKU) — auto si vide',
+            })
             @!input.control({
               value: old('sku', product?.sku ?? ''),
-              placeholder: 'PRD-001',
-              required: true,
+              placeholder: isEdit ? 'PRD-0001' : 'Auto (PRD-0001 / SRV-0001)',
+              required: isEdit,
             })
             @!field.error()
           @end

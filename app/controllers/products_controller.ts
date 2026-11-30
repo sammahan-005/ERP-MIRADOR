@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import Product, { PRODUCT_TYPES, PRODUCT_TYPE_LABELS } from '#models/product'
 import CompanySetting from '#models/company_setting'
+import DocumentNumberingService from '#services/document_numbering_service'
 import StockService from '#services/stock_service'
 import { manageStock, viewCatalog } from '#abilities/main'
 import { createProductValidator, updateProductValidator } from '#validators/product'
@@ -61,8 +62,16 @@ export default class ProductsController {
     const isService = payload.type === 'service'
     const initialStock = isService ? 0 : payload.stockQuantity
 
+    let sku = payload.sku ? payload.sku.toUpperCase() : ''
+    if (!sku) {
+      const prefix = isService ? 'SRV' : 'PRD'
+      do {
+        sku = await DocumentNumberingService.nextNumber(prefix)
+      } while (await Product.findBy('sku', sku))
+    }
+
     const product = await Product.create({
-      sku: payload.sku.toUpperCase(),
+      sku,
       type: payload.type,
       name: payload.name,
       description: payload.description ?? null,

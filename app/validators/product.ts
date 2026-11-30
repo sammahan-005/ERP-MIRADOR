@@ -2,7 +2,14 @@ import vine from '@vinejs/vine'
 import { PRODUCT_TYPES } from '#models/product'
 
 export const createProductValidator = vine.create({
-  sku: vine.string().trim().minLength(2).maxLength(50).unique({ table: 'products', column: 'sku' }),
+  sku: vine
+    .string()
+    .trim()
+    .minLength(2)
+    .maxLength(50)
+    .unique({ table: 'products', column: 'sku' })
+    .nullable()
+    .optional(),
   type: vine.enum(PRODUCT_TYPES),
   name: vine.string().trim().minLength(2).maxLength(150),
   description: vine.string().trim().maxLength(1000).nullable().optional(),
