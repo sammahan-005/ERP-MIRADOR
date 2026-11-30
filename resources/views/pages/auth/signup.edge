@@ -1,6 +1,6 @@
 @layouts.auth()
   <h1 class="auth__title">Créer votre compte</h1>
-  <p class="auth__sub">Renseignez vos informations pour accéder à l'ERP.</p>
+  <p class="auth__sub">Renseignez vos informations pour accéder à votre espace collaborateur.</p>
   @form({
     route: 'new_account.store',
     method: 'POST',
@@ -23,20 +23,6 @@
         required: true,
       })
       @!field.error()
-    @end
-
-    @if(roles)
-      @field.root({ name: 'role' })
-        @!field.label({ text: 'Profil / Rôle' })
-        <select name="role" class="input">
-          @each(r in roles)
-            <option value="{{ r }}" {{ old('role', 'admin') === r ? 'selected' : '' }}>
-              {{ roleLabels[r] }}
-            </option>
-          @end
-        </select>
-        @!field.error()
-      @end
     @end
 
     @field.root({ name: 'password' })

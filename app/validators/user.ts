@@ -1,5 +1,4 @@
 import vine from '@vinejs/vine'
-import { USER_ROLES } from '#models/user'
 
 /**
  * Shared rules for email and password.
@@ -13,7 +12,6 @@ const password = () => vine.string().minLength(8).maxLength(64)
 export const signupValidator = vine.create({
   fullName: vine.string().trim().minLength(2).maxLength(150).nullable(),
   email: email().unique({ table: 'users', column: 'email' }),
-  role: vine.enum(USER_ROLES).optional(),
   password: password(),
   passwordConfirmation: password().sameAs('password'),
 })
