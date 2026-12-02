@@ -35,10 +35,12 @@
                 @!field.label({ text: 'Adresse e-mail' })
                 @!input.control({
                   type: 'email',
-                  value: old('email', user.email),
-                  required: true,
+                  value: user.email,
+                  disabled: true,
                 })
-                @!field.error()
+                <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">
+                  L'adresse e-mail sert d'identifiant unique et ne peut pas être modifiée.
+                </div>
               @end
 
               @field.root({ name: 'phone' })

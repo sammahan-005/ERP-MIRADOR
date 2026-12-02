@@ -70,9 +70,15 @@
             @!field.label({ text: 'Email professionnel' })
             @!input.control({
               type: 'email',
-              value: old('email', employee?.email ?? ''),
-              required: true,
+              value: isEdit ? employee.email : old('email', ''),
+              required: !isEdit,
+              disabled: isEdit,
             })
+            @if(isEdit)
+              <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">
+                L'adresse e-mail est fixe après la création du compte.
+              </div>
+            @end
             @!field.error()
           @end
           @field.root({ name: 'password' })

@@ -30,11 +30,6 @@ export const loginValidator = vine.create({
  */
 export const updateProfileValidator = vine.create({
   fullName: vine.string().trim().minLength(2).maxLength(150),
-  email: email().unique(async (db, value, field) => {
-    const userId = field.meta.userId as number
-    const existing = await db.from('users').where('email', value).whereNot('id', userId).first()
-    return !existing
-  }),
   phone: vine.string().trim().maxLength(40).nullable().optional(),
 })
 

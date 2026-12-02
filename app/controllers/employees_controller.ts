@@ -98,9 +98,7 @@ export default class EmployeesController {
     await bouncer.authorize(manageEmployees)
 
     const employee = await User.findOrFail(params.id)
-    const payload = await request.validateUsing(updateEmployeeValidator, {
-      meta: { userId: employee.id },
-    })
+    const payload = await request.validateUsing(updateEmployeeValidator)
 
     const nextActive = Boolean(payload.isActive ?? false)
     if (auth.user?.id === employee.id && !nextActive) {
@@ -113,7 +111,6 @@ export default class EmployeesController {
 
     employee.merge({
       fullName: payload.fullName,
-      email: payload.email,
       role: payload.role,
       department: payload.department ?? null,
       jobTitle: payload.jobTitle ?? null,

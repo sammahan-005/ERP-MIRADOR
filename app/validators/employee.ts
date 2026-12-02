@@ -16,16 +16,6 @@ export const createEmployeeValidator = vine.create({
 
 export const updateEmployeeValidator = vine.create({
   fullName: vine.string().trim().minLength(2).maxLength(150),
-  email: vine
-    .string()
-    .trim()
-    .email()
-    .maxLength(254)
-    .unique(async (db, value, field) => {
-      const userId = field.meta.userId as number
-      const existing = await db.from('users').where('email', value).whereNot('id', userId).first()
-      return !existing
-    }),
   password: vine.string().minLength(8).maxLength(64).nullable().optional(),
   role: vine.enum(USER_ROLES),
   department: vine.string().trim().maxLength(100).nullable().optional(),

@@ -40,7 +40,16 @@
             @each(log in logs)
               <tr>
                 <td class="mono">{{ log.createdAt.toFormat('dd/MM/yyyy HH:mm') }}</td>
-                <td>{{ log.user ? log.user.fullName || log.user.email : 'Système' }}</td>
+                <td>
+                  @if(log.user)
+                    <div class="mono">{{ log.user.email }}</div>
+                    @if(log.user.fullName)
+                      <div style="font-size: 12px; color: var(--muted);">{{ log.user.fullName }}</div>
+                    @end
+                  @else
+                    Système
+                  @end
+                </td>
                 <td class="mono"><span class="erp-badge">{{ log.action }}</span></td>
                 <td class="mono">{{ log.entityType }}{{ log.entityId ? ` #${log.entityId}` : '' }}</td>
                 <td>{{ log.summary }}</td>

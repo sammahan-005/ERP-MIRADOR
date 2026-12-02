@@ -16,13 +16,10 @@ export default class AccountController {
 
   async updateProfile({ request, response, session, auth }: HttpContext) {
     const user = auth.getUserOrFail()
-    const payload = await request.validateUsing(updateProfileValidator, {
-      meta: { userId: user.id },
-    })
+    const payload = await request.validateUsing(updateProfileValidator)
 
     user.merge({
       fullName: payload.fullName,
-      email: payload.email,
       phone: payload.phone ?? null,
     })
     await user.save()

@@ -166,7 +166,7 @@
         @end
 
         @if(canSettings)
-          <div class="o-menu__group" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+          <div class="o-menu__group" data-tour="settings" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
             <button type="button" class="o-menu__item o-menu__toggle" x-on:click="open = !open" x-bind:aria-expanded="open">
               Configuration
               @svg('lucide:chevron-down', { width: 14, height: 14 })
@@ -301,6 +301,8 @@
       <div
         x-data="onboardingTour()"
         data-user-id="{{ auth.user.id }}"
+        data-user-role="{{ auth.user.role }}"
+        data-user-role-label="{{ roleLabel(auth.user.role) }}"
         data-force-show="{{ flashMessages.get('showOnboarding') ? '1' : '0' }}"
         x-on:mirador:start-tour.window="start()"
         x-on:keydown.escape.window="if (active) finish()"
@@ -313,6 +315,7 @@
           <div class="o-tour-popover" x-bind:style="popoverStyle">
             <div style="font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em;">
               Étape <span x-text="stepIndex + 1"></span> / <span x-text="steps.length"></span>
+              <span x-show="roleLabel" x-text="` · ${roleLabel}`"></span>
             </div>
             <h3 style="font-size: 15px; font-weight: 700; margin: 4px 0 6px;" x-text="steps[stepIndex]?.title"></h3>
             <p style="font-size: 13px; color: var(--muted); margin: 0 0 14px; line-height: 1.45;" x-text="steps[stepIndex]?.description"></p>
