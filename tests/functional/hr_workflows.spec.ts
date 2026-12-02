@@ -6,6 +6,7 @@ import PayrollEntry from '#models/payroll_entry'
 import PayrollService from '#services/payroll_service'
 import LeaveRequest from '#models/leave_request'
 import Attendance from '#models/attendance'
+import LeaveService from '#services/leave_service'
 
 test.group('RH : Paie, Congés & Pointage', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
@@ -74,5 +75,47 @@ test.group('RH : Paie, Congés & Pointage', (group) => {
       status: 'present',
     })
     assert.equal(attendance.checkIn, '08:15')
+  })
+
+  test('compte les jours ouvrés hors week-end et détecte les chevauchements de congés', async ({
+    assert,
+  }) => {
+    // 2026-12-07 (lundi) au 2026-12-13 (dimanche) => 5 jours ouvrés
+    const workingDays = LeaveService.countWorkingDays(
+      DateTime.fromISO('2026-12-07'),
+      DateTime.fromISO('2026-12-13')
+    )
+    assert.equal(workingDays, 5)
+
+    const emp = await User.create({
+      fullName: 'Kofi Mensah',
+      email: 'kofi@erp.test',
+      password: 'password123',
+      role: 'staff',
+      isActive: true,
+    })
+
+    await LeaveRequest.create({
+      userId: emp.id,
+      type: 'annual',
+      startDate: DateTime.fromISO('2026-12-07'),
+      endDate: DateTime.fromISO('2026-12-11'),
+      daysCount: 5,
+      status: 'approved',
+    })
+
+    const overlap = await LeaveService.hasOverlap(
+      emp.id,
+      DateTime.fromISO('2026-12-10'),
+      DateTime.fromISO('2026-12-14')
+    )
+    assert.isTrue(overlap)
+
+    const noOverlap = await LeaveService.hasOverlap(
+      emp.id,
+      DateTime.fromISO('2026-12-14'),
+      DateTime.fromISO('2026-12-16')
+    )
+    assert.isFalse(noOverlap)
   })
 })

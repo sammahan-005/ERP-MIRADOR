@@ -22,4 +22,8 @@ export default class Product extends ProductSchema {
   get isLowStock(): boolean {
     return this.type === 'product' && this.stockQuantity <= this.stockAlertThreshold
   }
+
+  get availableStock(): number {
+    return Math.max(0, this.stockQuantity - (this.reservedQuantity ?? 0))
+  }
 }

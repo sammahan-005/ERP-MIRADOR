@@ -1,0 +1,207 @@
+@layouts.app({ title: document.number })
+  @page()
+    <div class="erp-header">
+      <div>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span class="erp-badge">{{ document.docTypeLabel }}</span>
+          <span class="erp-badge" data-status="{{ document.status }}">
+            {{ document.statusLabel }}
+          </span>
+          @if(document.stockReceived)
+            <span class="erp-badge erp-badge--ok">Stock réceptionné</span>
+          @end
+        </div>
+        <h1 class="erp-header__title" style="margin-top: 6px;">{{ document.number }}</h1>
+        <p class="erp-header__subtitle">
+          Fournisseur : <strong>{{ document.party?.name }}</strong> ({{ document.party?.code }}) ·
+          Émis le {{ formatDate(document.issueDate) }}
+          @if(document.dueDate)
+            · Échéance : {{ formatDate(document.dueDate) }}
+          @end
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="{{ route('purchases.index') }}" class="btn btn--secondary btn--sm">
+          @svg('lucide:arrow-left', { width: 14, height: 14 })
+          Retour
+        </a>
+        @can('PurchaseDocumentPolicy.update', document)
+          <a href="{{ route('purchases.edit', { id: document.id }) }}" class="btn btn--secondary btn--sm">
+            @svg('lucide:pencil', { width: 14, height: 14 })
+            Modifier
+          </a>
+        @end
+
+        @can('PurchaseDocumentPolicy.convert', document)
+          @if(document.docType === 'po')
+            @form({ route: 'purchases.convert', params: { id: document.id }, method: 'POST' })
+              <input type="hidden" name="target" value="receipt" />
+              <button type="submit" class="btn btn--secondary btn--sm">Réceptionner (Bon)</button>
+            @end
+            @form({ route: 'purchases.convert', params: { id: document.id }, method: 'POST' })
+              <input type="hidden" name="target" value="supplier_invoice" />
+              <button type="submit" class="btn btn--primary btn--sm">Facture fournisseur</button>
+            @end
+          @elseif(document.docType === 'receipt')
+            @form({ route: 'purchases.convert', params: { id: document.id }, method: 'POST' })
+              <input type="hidden" name="target" value="supplier_invoice" />
+              <button type="submit" class="btn btn--primary btn--sm">Facture fournisseur</button>
+            @end
+          @end
+        @end
+
+        @can('PurchaseDocumentPolicy.receiveStock', document)
+          @form({ route: 'purchases.receiveStock', params: { id: document.id }, method: 'POST' })
+            <button type="submit" class="btn btn--secondary btn--sm">
+              @svg('lucide:package-plus', { width: 14, height: 14 })
+              Entrer en stock
+            </button>
+          @end
+        @end
+
+        @can('PurchaseDocumentPolicy.cancel', document)
+          @form({ route: 'purchases.cancel', params: { id: document.id }, method: 'POST' })
+            <button type="submit" class="btn btn--secondary btn--sm">Annuler</button>
+          @end
+        @end
+      </div>
+    </div>
+
+    <div class="erp-card erp-card--flush" style="margin-bottom: 24px;">
+      <div class="erp-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Désignation</th>
+              <th>Qté</th>
+              <th>Coût unit. HT</th>
+              <th>TVA</th>
+              <th>Total HT</th>
+              <th>Total TTC</th>
+            </tr>
+          </thead>
+          <tbody>
+            @each(item in document.items)
+              <tr>
+                <td>
+                  <div style="font-weight: 500;">{{ item.description }}</div>
+                  @if(item.product)
+                    <div class="mono" style="font-size: 12px; color: var(--muted);">{{ item.product.sku }}</div>
+                  @end
+                </td>
+                <td class="mono">{{ item.quantity }}</td>
+                <td class="mono">{{ formatMoney(item.unitCost, settings.currency) }}</td>
+                <td class="mono">{{ item.vatRate }} %</td>
+                <td class="mono">{{ formatMoney(item.lineTotalHt, settings.currency) }}</td>
+                <td class="mono">{{ formatMoney(item.lineTotalTtc, settings.currency) }}</td>
+              </tr>
+            @end
+          </tbody>
+        </table>
+      </div>
+      <div style="padding: 16px 20px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end;">
+        <div style="min-width: 280px;">
+          <div style="display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 4px;">
+            <span style="color: var(--muted);">Total HT</span>
+            <span class="mono">{{ formatMoney(document.subtotalHt, settings.currency) }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 6px;">
+            <span style="color: var(--muted);">Total TVA</span>
+            <span class="mono">{{ formatMoney(document.totalVat, settings.currency) }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-weight: 600; font-size: 16px; border-top: 1px solid var(--line); padding-top: 6px;">
+            <span>Total TTC</span>
+            <span class="mono">{{ formatMoney(document.totalTtc, settings.currency) }}</span>
+          </div>
+          @if(document.docType === 'supplier_invoice')
+            <div style="display: flex; justify-content: space-between; font-size: 13.5px; margin-top: 6px;">
+              <span style="color: var(--muted);">Déjà payé</span>
+              <span class="mono">{{ formatMoney(document.amountPaid, settings.currency) }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; margin-top: 4px;">
+              <span>Reste à payer</span>
+              <span class="mono">{{ formatMoney(document.remainingAmount, settings.currency) }}</span>
+            </div>
+          @end
+        </div>
+      </div>
+    </div>
+
+    @if(document.docType === 'supplier_invoice')
+      <div class="erp-grid erp-grid--2">
+        <div class="erp-card">
+          <h2 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">Règlements fournisseurs</h2>
+          @if(document.payments.length > 0)
+            <div class="erp-table-wrap">
+              <table class="erp-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Mode</th>
+                    <th>Référence</th>
+                    <th>Montant</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @each(p in document.payments)
+                    <tr>
+                      <td class="mono">{{ formatDate(p.paidAt) }}</td>
+                      <td>{{ p.methodLabel }}</td>
+                      <td class="mono">{{ p.reference || '—' }}</td>
+                      <td class="mono">{{ formatMoney(p.amount, settings.currency) }}</td>
+                    </tr>
+                  @end
+                </tbody>
+              </table>
+            </div>
+          @else
+            <p style="color: var(--muted); font-size: 13.5px;">Aucun règlement enregistré.</p>
+          @end
+        </div>
+
+        @can('PurchaseDocumentPolicy.recordPayment', document)
+          <div class="erp-card">
+            <h2 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">Enregistrer un paiement</h2>
+            @form({ route: 'purchases.payments.store', params: { id: document.id }, method: 'POST', class: 'form' })
+              @field.root({ name: 'amount' })
+                @!field.label({ text: `Montant (${settings.currency})` })
+                @!input.control({ type: 'number', min: 1, max: document.remainingAmount, value: document.remainingAmount, required: true })
+                @!field.error()
+              @end
+
+              <div class="erp-grid erp-grid--2">
+                @field.root({ name: 'method' })
+                  @!field.label({ text: 'Mode de paiement' })
+                  <select name="method" class="input" required>
+                    @each(m in paymentMethods)
+                      <option value="{{ m }}">{{ paymentMethodLabels[m] }}</option>
+                    @end
+                  </select>
+                  @!field.error()
+                @end
+
+                @field.root({ name: 'paidAt' })
+                  @!field.label({ text: 'Date' })
+                  @!input.control({ type: 'date', value: today, required: true })
+                  @!field.error()
+                @end
+              </div>
+
+              @field.root({ name: 'reference' })
+                @!field.label({ text: 'Référence' })
+                @!input.control({ type: 'text', placeholder: 'Ex: VIR-2026-01' })
+                @!field.error()
+              @end
+
+              <div class="form__actions">
+                <button type="submit" class="btn btn--primary">Valider le paiement</button>
+              </div>
+            @end
+          </div>
+        @end
+      </div>
+    @end
+  @end
+@end
+

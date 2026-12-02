@@ -16,7 +16,7 @@ export default class SalesDocumentPolicy extends BasePolicy {
       return doc.userId === user.id
     }
     if (user.role === 'warehouse') {
-      return doc.docType === 'order'
+      return doc.docType === 'order' || doc.docType === 'delivery_note'
     }
     return false
   }
@@ -38,8 +38,8 @@ export default class SalesDocumentPolicy extends BasePolicy {
     return false
   }
 
-  convert(user: User, doc: SalesDocument): AuthorizerResponse {
-    if (doc.status === 'cancelled' || doc.status === 'rejected') {
+  markSent(user: User, doc: SalesDocument): AuthorizerResponse {
+    if (doc.docType !== 'quote' || doc.status !== 'draft') {
       return false
     }
     if (user.role === 'admin' || user.role === 'manager') {
@@ -51,8 +51,40 @@ export default class SalesDocumentPolicy extends BasePolicy {
     return false
   }
 
+  markRejected(user: User, doc: SalesDocument): AuthorizerResponse {
+    if (doc.docType !== 'quote' || (doc.status !== 'draft' && doc.status !== 'sent')) {
+      return false
+    }
+    if (user.role === 'admin' || user.role === 'manager') {
+      return true
+    }
+    if (user.role === 'sales') {
+      return doc.userId === user.id
+    }
+    return false
+  }
+
+  convert(user: User, doc: SalesDocument): AuthorizerResponse {
+    if (doc.status === 'cancelled' || doc.status === 'rejected' || doc.status === 'credited') {
+      return false
+    }
+    if (doc.docType === 'delivery_note' || doc.docType === 'credit_note') {
+      return false
+    }
+    if (doc.docType === 'invoice') {
+      return user.role === 'admin' || user.role === 'manager' || user.role === 'accountant'
+    }
+    if (user.role === 'admin' || user.role === 'manager') {
+      return true
+    }
+    if (user.role === 'sales') {
+      return doc.userId === user.id
+    }
+    return false
+  }
+
   deductStock(user: User, doc: SalesDocument): AuthorizerResponse {
-    if (doc.docType !== 'order' && doc.docType !== 'invoice') {
+    if (doc.docType !== 'order' && doc.docType !== 'invoice' && doc.docType !== 'delivery_note') {
       return false
     }
     if (doc.stockDeducted || doc.status === 'cancelled') {
@@ -63,6 +95,9 @@ export default class SalesDocumentPolicy extends BasePolicy {
 
   cancel(user: User, doc: SalesDocument): AuthorizerResponse {
     if (doc.status === 'cancelled') {
+      return false
+    }
+    if (doc.docType === 'invoice' && doc.amountPaid > 0) {
       return false
     }
     return user.role === 'admin' || user.role === 'manager'

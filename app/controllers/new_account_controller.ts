@@ -40,6 +40,7 @@ export default class NewAccountController {
     })
 
     await auth.use('web').login(user)
+    session.flash('showOnboarding', true)
     session.flash(
       'success',
       isFirstUser

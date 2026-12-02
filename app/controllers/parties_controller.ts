@@ -1,5 +1,6 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import Party, { PARTY_TYPES, PARTY_TYPE_LABELS } from '#models/party'
+import CrmActivity, { CRM_ACTIVITY_TYPES, CRM_ACTIVITY_TYPE_LABELS } from '#models/crm_activity'
 import User from '#models/user'
 import PartyPolicy from '#policies/party_policy'
 import DocumentNumberingService from '#services/document_numbering_service'
@@ -11,6 +12,7 @@ export default class PartiesController {
 
     const search = (request.input('q', '') as string).trim()
     const typeFilter = (request.input('type', '') as string).trim()
+    const page = Math.max(1, Number(request.input('page', 1)) || 1)
 
     const query = Party.query().preload('assignedUser').orderBy('name', 'asc')
 
@@ -32,7 +34,9 @@ export default class PartiesController {
       query.where('type', typeFilter)
     }
 
-    const parties = await query
+    const parties = await query.paginate(page, 25)
+    parties.baseUrl(request.url())
+    parties.queryString(request.qs())
 
     return view.render('pages/parties/index', {
       parties,
@@ -89,7 +93,18 @@ export default class PartiesController {
     const party = await Party.query().where('id', params.id).preload('assignedUser').firstOrFail()
     await bouncer.with(PartyPolicy).authorize('view', party)
 
-    return view.render('pages/parties/show', { party })
+    const activities = await CrmActivity.query()
+      .where('party_id', party.id)
+      .preload('user')
+      .orderBy('created_at', 'desc')
+      .limit(30)
+
+    return view.render('pages/parties/show', {
+      party,
+      activities,
+      activityTypes: CRM_ACTIVITY_TYPES,
+      activityTypeLabels: CRM_ACTIVITY_TYPE_LABELS,
+    })
   }
 
   async edit({ params, view, bouncer }: HttpContext) {

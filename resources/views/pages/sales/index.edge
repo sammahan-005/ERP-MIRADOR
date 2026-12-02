@@ -13,8 +13,15 @@
           @end
         </p>
       </div>
-      @can('SalesDocumentPolicy.create')
-        <div style="display: flex; gap: 8px;">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a
+          href="{{ route('sales.export', {}, { qs: { q: search, type: docTypeFilter, status: statusFilter } }) }}"
+          class="btn btn--secondary"
+        >
+          @svg('lucide:download', { width: 15, height: 15 })
+          Export CSV
+        </a>
+        @can('SalesDocumentPolicy.create')
           <a href="{{ route('sales.create') }}?type=quote" class="btn btn--secondary">
             @svg('lucide:plus', { width: 15, height: 15 })
             Nouveau devis
@@ -23,8 +30,8 @@
             @svg('lucide:file-plus', { width: 15, height: 15 })
             Nouvelle facture
           </a>
-        </div>
-      @end
+        @end
+      </div>
     </div>
 
     <form method="GET" action="{{ route('sales.index') }}" class="erp-filters">
@@ -56,11 +63,15 @@
           @end
         </select>
       @end
+      <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px;">
+        <input type="checkbox" name="overdue" value="1" {{ overdueOnly ? 'checked' : '' }} />
+        En retard uniquement
+      </label>
       <button type="submit" class="btn btn--secondary btn--sm">
         @svg('lucide:search', { width: 14, height: 14 })
         Filtrer
       </button>
-      @if(search || docTypeFilter || statusFilter)
+      @if(search || docTypeFilter || statusFilter || overdueOnly)
         <a href="{{ route('sales.index') }}" class="btn btn--secondary btn--sm">Réinitialiser</a>
       @end
     </form>
@@ -103,6 +114,9 @@
                   <span class="erp-badge" data-status="{{ doc.status }}">
                     {{ doc.statusLabel }}
                   </span>
+                  @if(doc.isOverdue)
+                    <span class="erp-badge erp-badge--danger">En retard</span>
+                  @end
                 </td>
                 <td>
                   <div class="erp-actions">
@@ -125,6 +139,7 @@
           </tbody>
         </table>
       </div>
+      @!pagination({ paginator: documents })
     </div>
   @end
 @end

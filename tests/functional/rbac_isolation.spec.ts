@@ -153,5 +153,29 @@ test.group('RBAC & Cloisonnement Bouncer', (group) => {
     assert.isTrue(await bouncerAcc.allows(abilities.manageSettings))
     assert.isTrue(await bouncerAcc.with(SalesDocumentPolicy).allows('recordPayment', invoice))
     assert.isFalse(await bouncerAcc.allows(abilities.manageEmployees))
+    assert.isFalse(await bouncerAcc.allows(abilities.viewAuditLogs))
+  })
+
+  test("le journal d'audit est strictement réservé à l'administrateur", async ({ assert }) => {
+    const admin = await User.create({
+      fullName: 'Admin',
+      email: 'admin-audit@erp.test',
+      password: 'password123',
+      role: 'admin',
+      isActive: true,
+    })
+    const manager = await User.create({
+      fullName: 'Manager',
+      email: 'manager-audit@erp.test',
+      password: 'password123',
+      role: 'manager',
+      isActive: true,
+    })
+
+    const bouncerAdmin = new Bouncer(() => admin, abilities)
+    const bouncerManager = new Bouncer(() => manager, abilities)
+
+    assert.isTrue(await bouncerAdmin.allows(abilities.viewAuditLogs))
+    assert.isFalse(await bouncerManager.allows(abilities.viewAuditLogs))
   })
 })

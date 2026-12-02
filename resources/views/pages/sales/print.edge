@@ -95,11 +95,50 @@
         </div>
       </div>
 
-      @if(settings.invoiceFooter)
-        <div style="margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); white-space: pre-line;">
-          {{ settings.invoiceFooter }}
+      <div style="margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div style="border: 1px dashed var(--line-2); border-radius: var(--r); padding: 12px 14px; min-height: 92px;">
+          <div class="tag" style="margin-bottom: 6px;">
+            @if(document.docType === 'delivery_note')
+              Livreur / Magasinier
+            @elseif(document.docType === 'invoice' || document.docType === 'credit_note')
+              Direction / Comptabilité
+            @else
+              Pour {{ settings.name }}
+            @end
+          </div>
+          <div style="font-size: 11.5px; color: var(--muted);">Cachet &amp; signature</div>
         </div>
-      @end
+
+        <div style="border: 1px dashed var(--line-2); border-radius: var(--r); padding: 12px 14px; min-height: 92px;">
+          <div class="tag" style="margin-bottom: 6px;">
+            @if(document.docType === 'quote')
+              Bon pour accord (Client)
+            @elseif(document.docType === 'delivery_note')
+              Réceptionnaire (Client)
+            @elseif(document.docType === 'order')
+              Validation client
+            @else
+              Accusé de réception client
+            @end
+          </div>
+          <div style="font-size: 11.5px; color: var(--muted);">Nom, date, cachet &amp; signature</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+        <div style="font-size: 12px; color: var(--muted); white-space: pre-line;">
+          {{ settings.invoiceFooter || '' }}
+          <div style="margin-top: 6px;">
+            Contrôle anti-fraude · Code : <strong class="mono">{{ verificationCode }}</strong>
+          </div>
+        </div>
+        @if(qrSvg)
+          <div style="text-align: center; flex-shrink: 0;">
+            <div>{{{ qrSvg }}}</div>
+            <div style="font-size: 10px; color: var(--muted);">Scanner pour vérifier</div>
+          </div>
+        @end
+      </div>
     </div>
   @end
 @end

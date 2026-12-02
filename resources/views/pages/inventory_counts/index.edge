@@ -1,0 +1,68 @@
+@layouts.app({ title: 'Inventaires physiques' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Inventaires physiques</h1>
+        <p class="erp-header__subtitle">
+          Sessions de comptage périodique et ajustements de stock par lot.
+        </p>
+      </div>
+      @can('manageStock')
+        <a href="{{ route('inventory_counts.create') }}" class="btn btn--primary">
+          @svg('lucide:clipboard-check', { width: 15, height: 15 })
+          Nouvel inventaire
+        </a>
+      @end
+    </div>
+
+    <div class="erp-card erp-card--flush">
+      <div class="erp-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Référence</th>
+              <th>Date</th>
+              <th>Responsable</th>
+              <th>Statut</th>
+              <th>Validé le</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @each(c in counts)
+              <tr>
+                <td class="mono">
+                  <a href="{{ route('inventory_counts.show', { id: c.id }) }}" style="font-weight: 600;">
+                    {{ c.reference }}
+                  </a>
+                </td>
+                <td class="mono">{{ formatDate(c.createdAt) }}</td>
+                <td>{{ c.user ? c.user.fullName || c.user.email : '—' }}</td>
+                <td>
+                  <span class="erp-badge {{ c.status === 'validated' ? 'erp-badge--ok' : '' }}">
+                    {{ c.statusLabel }}
+                  </span>
+                </td>
+                <td class="mono">{{ formatDate(c.validatedAt) }}</td>
+                <td style="text-align: right;">
+                  <a href="{{ route('inventory_counts.show', { id: c.id }) }}" class="btn btn--secondary btn--sm">
+                    Ouvrir
+                  </a>
+                </td>
+              </tr>
+            @else
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 32px; color: var(--muted);">
+                  Aucune session d'inventaire enregistrée.
+                </td>
+              </tr>
+            @end
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    @!pagination({ paginator: counts })
+  @end
+@end
+

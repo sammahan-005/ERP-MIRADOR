@@ -10,6 +10,9 @@
           @if(document.stockDeducted)
             <span class="erp-badge erp-badge--ok">Stock déduit</span>
           @end
+          @if(document.isOverdue)
+            <span class="erp-badge erp-badge--danger">En retard</span>
+          @end
         </div>
         <h1 class="erp-header__title" style="margin-top: 6px;">{{ document.number }}</h1>
         <p class="erp-header__subtitle">
@@ -30,11 +33,27 @@
           @svg('lucide:printer', { width: 14, height: 14 })
           Imprimer
         </a>
+        <a href="{{ route('sales.pdf', { id: document.id }) }}" target="_blank" class="btn btn--secondary btn--sm">
+          @svg('lucide:file-down', { width: 14, height: 14 })
+          PDF
+        </a>
         @can('SalesDocumentPolicy.update', document)
           <a href="{{ route('sales.edit', { id: document.id }) }}" class="btn btn--secondary btn--sm">
             @svg('lucide:pencil', { width: 14, height: 14 })
             Modifier
           </a>
+        @end
+
+        @can('SalesDocumentPolicy.markSent', document)
+          @form({ route: 'sales.send', params: { id: document.id }, method: 'POST' })
+            <button type="submit" class="btn btn--secondary btn--sm">Marquer envoyé</button>
+          @end
+        @end
+
+        @can('SalesDocumentPolicy.markRejected', document)
+          @form({ route: 'sales.reject', params: { id: document.id }, method: 'POST' })
+            <button type="submit" class="btn btn--secondary btn--sm">Marquer refusé</button>
+          @end
         @end
 
         @can('SalesDocumentPolicy.convert', document)
@@ -49,9 +68,74 @@
             @end
           @elseif(document.docType === 'order')
             @form({ route: 'sales.convert', params: { id: document.id }, method: 'POST' })
+              <input type="hidden" name="target" value="delivery_note" />
+              <button type="submit" class="btn btn--secondary btn--sm">Bon de livraison</button>
+            @end
+            @form({ route: 'sales.convert', params: { id: document.id }, method: 'POST' })
               <input type="hidden" name="target" value="invoice" />
               <button type="submit" class="btn btn--primary btn--sm">Facturer cette commande</button>
             @end
+          @elseif(document.docType === 'invoice')
+            <div x-data="{ openCredit: false }" style="display: inline-block;">
+              <button type="button" class="btn btn--secondary btn--sm" x-on:click="openCredit = !openCredit">
+                Émettre un avoir
+              </button>
+              <div
+                x-show="openCredit"
+                x-cloak
+                class="o-search-backdrop"
+                x-on:click.self="openCredit = false"
+              >
+                <div class="erp-card" style="width: 100%; max-width: 560px; padding: 20px;">
+                  <h3 style="font-size: 16px; font-weight: 700; margin: 0 0 6px;">
+                    Émettre un avoir sur {{ document.number }}
+                  </h3>
+                  <p style="font-size: 13px; color: var(--muted); margin: 0 0 14px;">
+                    Laissez toutes les quantités pour un avoir total, ou ajustez pour un avoir partiel.
+                  </p>
+                  @form({ route: 'sales.convert', params: { id: document.id }, method: 'POST', class: 'form' })
+                    <input type="hidden" name="target" value="credit_note" />
+                    <div class="erp-table-wrap" style="margin-bottom: 16px;">
+                      <table class="erp-table">
+                        <thead>
+                          <tr>
+                            <th>Article</th>
+                            <th>Facturé</th>
+                            <th style="width: 130px;">Qté à créditer</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @each((item, idx) in document.items)
+                            <tr>
+                              <td>{{ item.description }}</td>
+                              <td class="mono">{{ item.quantity }}</td>
+                              <td>
+                                <input type="hidden" name="creditItems[{{ idx }}][itemId]" value="{{ item.id }}" />
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="{{ item.quantity }}"
+                                  name="creditItems[{{ idx }}][quantity]"
+                                  value="{{ item.quantity }}"
+                                  class="input mono"
+                                  required
+                                />
+                              </td>
+                            </tr>
+                          @end
+                        </tbody>
+                      </table>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                      <button type="button" class="btn btn--secondary btn--sm" x-on:click="openCredit = false">
+                        Annuler
+                      </button>
+                      <button type="submit" class="btn btn--primary btn--sm">Valider l'avoir</button>
+                    </div>
+                  @end
+                </div>
+              </div>
+            </div>
           @end
         @end
 

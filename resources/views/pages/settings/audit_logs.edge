@@ -1,0 +1,63 @@
+@layouts.app({ title: "Journal d'audit" })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Journal d'audit</h1>
+        <p class="erp-header__subtitle">
+          Historique des actions sensibles effectuées dans l'ERP.
+        </p>
+      </div>
+    </div>
+
+    <form method="GET" action="{{ route('settings.audit_logs.index') }}" class="erp-filters">
+      <input
+        type="text"
+        name="action"
+        value="{{ actionFilter }}"
+        placeholder="Filtrer par action (ex: sales.cancel, leave)..."
+        class="input"
+        style="max-width: 300px;"
+      />
+      <button type="submit" class="btn btn--secondary btn--sm">Filtrer</button>
+      @if(actionFilter)
+        <a href="{{ route('settings.audit_logs.index') }}" class="btn btn--secondary btn--sm">Réinitialiser</a>
+      @end
+    </form>
+
+    <div class="erp-card erp-card--flush">
+      <div class="erp-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Utilisateur</th>
+              <th>Action</th>
+              <th>Entité</th>
+              <th>Détail</th>
+            </tr>
+          </thead>
+          <tbody>
+            @each(log in logs)
+              <tr>
+                <td class="mono">{{ log.createdAt.toFormat('dd/MM/yyyy HH:mm') }}</td>
+                <td>{{ log.user ? log.user.fullName || log.user.email : 'Système' }}</td>
+                <td class="mono"><span class="erp-badge">{{ log.action }}</span></td>
+                <td class="mono">{{ log.entityType }}{{ log.entityId ? ` #${log.entityId}` : '' }}</td>
+                <td>{{ log.summary }}</td>
+              </tr>
+            @else
+              <tr>
+                <td colspan="5" style="text-align: center; padding: 32px; color: var(--muted);">
+                  Aucune entrée d'audit enregistrée.
+                </td>
+              </tr>
+            @end
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    @!pagination({ paginator: logs })
+  @end
+@end
+

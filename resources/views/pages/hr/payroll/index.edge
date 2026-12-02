@@ -29,16 +29,27 @@
           @end
         </p>
       </div>
-      <form method="GET" action="{{ route('hr.payroll.index') }}" style="display: flex; gap: 8px; align-items: center;">
-        <select name="period" class="input" onchange="this.form.submit()">
-          @each(p in periodOptions)
-            <option value="{{ p.value }}" {{ period === p.value ? 'selected' : '' }}>
-              {{ p.label }}
-            </option>
-          @end
-        </select>
-        <button type="submit" class="btn btn--secondary btn--sm">Afficher</button>
-      </form>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        @if(canManage)
+          <a
+            href="{{ route('hr.payroll.export', {}, { qs: { period } }) }}"
+            class="btn btn--secondary btn--sm"
+          >
+            @svg('lucide:download', { width: 14, height: 14 })
+            Export CSV
+          </a>
+        @end
+        <form method="GET" action="{{ route('hr.payroll.index') }}" style="display: flex; gap: 8px; align-items: center;">
+          <select name="period" class="input" onchange="this.form.submit()">
+            @each(p in periodOptions)
+              <option value="{{ p.value }}" {{ period === p.value ? 'selected' : '' }}>
+                {{ p.label }}
+              </option>
+            @end
+          </select>
+          <button type="submit" class="btn btn--secondary btn--sm">Afficher</button>
+        </form>
+      </div>
     </div>
 
     @if(canManage)
@@ -132,7 +143,9 @@
               <th>Primes</th>
               <th>Avances</th>
               <th>Salaires versés</th>
+              <th>Abs. / Retards</th>
               <th>Reste à payer</th>
+              <th style="text-align: right;">Bulletin</th>
             </tr>
           </thead>
           <tbody>
@@ -143,8 +156,19 @@
                 <td class="mono">{{ formatMoney(s.bonuses, settings.currency) }}</td>
                 <td class="mono">{{ formatMoney(s.advances, settings.currency) }}</td>
                 <td class="mono">{{ formatMoney(s.salariesPaid, settings.currency) }}</td>
+                <td class="mono">{{ s.absencesCount }} abs. / {{ s.latesCount }} ret.</td>
                 <td class="mono" style="font-weight: 600;">
                   {{ formatMoney(s.remainingToPay, settings.currency) }}
+                </td>
+                <td style="text-align: right;">
+                  <a
+                    href="{{ route('hr.payroll.payslip', { userId: s.user.id, period }) }}"
+                    target="_blank"
+                    class="btn btn--secondary btn--sm"
+                  >
+                    @svg('lucide:file-down', { width: 14, height: 14 })
+                    PDF
+                  </a>
                 </td>
               </tr>
             @end

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vérification {{ number }} — {{ settings.name }}</title>
+    @vite(['resources/css/app.css'])
+  </head>
+  <body style="background: var(--bg, #f4f4f5); padding: 24px 16px;">
+    <div style="max-width: 520px; margin: 4vh auto 0;">
+      <div class="erp-card" style="padding: 24px;">
+        <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">
+          {{ settings.name }} · Contrôle d'authenticité
+        </div>
+
+        @if(isAuthentic && document)
+          @if(document.status === 'cancelled')
+            <div style="padding: 12px 14px; border-radius: 8px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; margin-bottom: 18px; font-weight: 600;">
+              Document authentique mais ANNULÉ
+            </div>
+          @else
+            <div style="padding: 12px 14px; border-radius: 8px; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; margin-bottom: 18px; font-weight: 600;">
+              ✓ Document authentique et certifié
+            </div>
+          @end
+
+          <div style="display: grid; gap: 10px; font-size: 14px;">
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 6px;">
+              <span style="color: var(--muted);">Type</span>
+              <strong>{{ document.docTypeLabel }}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 6px;">
+              <span style="color: var(--muted);">Numéro</span>
+              <strong class="mono">{{ document.number }}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 6px;">
+              <span style="color: var(--muted);">Date d'émission</span>
+              <span class="mono">{{ formatDate(document.issueDate) }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 6px;">
+              <span style="color: var(--muted);">Client</span>
+              <span>{{ document.party?.name || '—' }}</span>
+            </div>
+            @if(document.docType !== 'delivery_note')
+              <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 6px;">
+                <span style="color: var(--muted);">Montant TTC</span>
+                <strong class="mono">{{ formatMoney(document.totalTtc, settings.currency) }}</strong>
+              </div>
+            @end
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: var(--muted);">Statut actuel</span>
+              <span class="erp-badge" data-status="{{ document.status }}">{{ document.statusLabel }}</span>
+            </div>
+          </div>
+        @else
+          <div style="padding: 12px 14px; border-radius: 8px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; margin-bottom: 12px; font-weight: 600;">
+            ✕ Document introuvable ou signature invalide
+          </div>
+          <p style="font-size: 13.5px; color: var(--muted); margin: 0;">
+            Le document <strong class="mono">{{ number }}</strong> n'a pas pu être authentifié. Il a peut-être été modifié ou falsifié.
+          </p>
+        @end
+      </div>
+    </div>
+  </body>
+</html>
+

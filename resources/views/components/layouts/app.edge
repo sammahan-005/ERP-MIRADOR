@@ -12,6 +12,8 @@
 @let(canSales = await bouncer.can('SalesDocumentPolicy.viewAny'))
 @let(canCatalog = await bouncer.can('viewCatalog'))
 @let(canEmployees = await bouncer.can('manageEmployees'))
+@let(canPurchases = await bouncer.can('managePurchases'))
+@let(canPayments = await bouncer.can('managePayments'))
 @let(canSettings = await bouncer.can('manageSettings'))
 @let(showSalesMenu = canSalesSpace || canPipeline || canParties || canSales)
 <!DOCTYPE html>
@@ -56,12 +58,14 @@
       <a href="{{ route('dashboard') }}" class="o-navbar__brand">MIRADOR</a>
 
       <nav class="o-navbar__menu" id="o-main-menu" aria-label="Navigation principale" x-bind:data-open="mobile">
-        @navLink({ route: 'dashboard', class: 'o-menu__item' })
-          Tableau de bord
-        @end
+        <span data-tour="dashboard" style="display: inline-flex;">
+          @navLink({ route: 'dashboard', class: 'o-menu__item' })
+            Tableau de bord
+          @end
+        </span>
 
         @if(showSalesMenu)
-          <div class="o-menu__group" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+          <div class="o-menu__group" data-tour="sales" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
             <button type="button" class="o-menu__item o-menu__toggle" x-on:click="open = !open" x-bind:aria-expanded="open">
               Ventes
               @svg('lucide:chevron-down', { width: 14, height: 14 })
@@ -93,7 +97,7 @@
         @end
 
         @if(canCatalog)
-          <div class="o-menu__group" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+          <div class="o-menu__group" data-tour="inventory" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
             <button type="button" class="o-menu__item o-menu__toggle" x-on:click="open = !open" x-bind:aria-expanded="open">
               Inventaire
               @svg('lucide:chevron-down', { width: 14, height: 14 })
@@ -105,11 +109,22 @@
               @navLink({ route: 'stock_movements.index', class: 'o-dropdown__item' })
                 Mouvements de stock
               @end
+              @navLink({ route: 'inventory_counts.index', class: 'o-dropdown__item' })
+                Inventaires physiques
+              @end
             </div>
           </div>
         @end
 
-        <div class="o-menu__group" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+        @if(canPurchases)
+          <span data-tour="purchases" style="display: inline-flex;">
+            @navLink({ route: 'purchases.index', class: 'o-menu__item' })
+              Achats
+            @end
+          </span>
+        @end
+
+        <div class="o-menu__group" data-tour="hr" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
           <button type="button" class="o-menu__item o-menu__toggle" x-on:click="open = !open" x-bind:aria-expanded="open">
             Ressources humaines
             @svg('lucide:chevron-down', { width: 14, height: 14 })
@@ -133,17 +148,107 @@
           </div>
         </div>
 
+        @if(canPayments)
+          <div class="o-menu__group" data-tour="finance" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+            <button type="button" class="o-menu__item o-menu__toggle" x-on:click="open = !open" x-bind:aria-expanded="open">
+              Finance
+              @svg('lucide:chevron-down', { width: 14, height: 14 })
+            </button>
+            <div class="o-dropdown" x-show="open" x-cloak>
+              @navLink({ route: 'finance.aging', class: 'o-dropdown__item' })
+                Balance âgée
+              @end
+              @navLink({ route: 'finance.cashflow', class: 'o-dropdown__item' })
+                Trésorerie
+              @end
+            </div>
+          </div>
+        @end
+
         @if(canSettings)
-          @navLink({ route: 'settings.company.edit', class: 'o-menu__item' })
-            Configuration
-          @end
+          <div class="o-menu__group" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+            <button type="button" class="o-menu__item o-menu__toggle" x-on:click="open = !open" x-bind:aria-expanded="open">
+              Configuration
+              @svg('lucide:chevron-down', { width: 14, height: 14 })
+            </button>
+            <div class="o-dropdown" x-show="open" x-cloak>
+              @navLink({ route: 'settings.company.edit', class: 'o-dropdown__item' })
+                Entreprise
+              @end
+              @if(auth.user && auth.user.isAdmin)
+                @navLink({ route: 'settings.audit_logs.index', class: 'o-dropdown__item' })
+                  Journal d'audit
+                @end
+              @end
+            </div>
+          </div>
         @end
       </nav>
 
       <div class="o-navbar__systray">
+        @if(auth.user)
+          <div
+            x-data="globalSearch()"
+            x-on:keydown.window.ctrl.k.prevent="openModal()"
+            x-on:keydown.window.meta.k.prevent="openModal()"
+            x-on:keydown.escape.window="closeModal()"
+          >
+            <button
+              type="button"
+              class="btn btn--secondary btn--sm"
+              data-tour="search"
+              x-on:click="openModal()"
+              title="Recherche globale (Ctrl+K)"
+              style="gap: 6px;"
+            >
+              @svg('lucide:search', { width: 14, height: 14 })
+              <span style="font-size: 12px;">Ctrl+K</span>
+            </button>
+
+            <div
+              class="o-search-backdrop"
+              x-show="open"
+              x-cloak
+              x-on:click.self="closeModal()"
+            >
+              <div class="erp-card" style="width: 100%; max-width: 560px; padding: 16px;">
+                <input
+                  type="text"
+                  x-ref="searchInput"
+                  x-model="q"
+                  x-on:input.debounce.200ms="fetchResults()"
+                  placeholder="Rechercher un client, produit, facture, employé..."
+                  class="input"
+                  style="width: 100%; margin-bottom: 12px;"
+                />
+                <template x-if="results.length > 0">
+                  <div style="display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto;">
+                    <template x-for="item in results" :key="item.url + item.title">
+                      <a
+                        :href="item.url"
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; color: inherit;"
+                      >
+                        <div>
+                          <div style="font-weight: 600; font-size: 13.5px;" x-text="item.title"></div>
+                          <div style="font-size: 12px; color: var(--muted);" x-text="item.subtitle"></div>
+                        </div>
+                        <span class="erp-badge" x-text="item.category"></span>
+                      </a>
+                    </template>
+                  </div>
+                </template>
+                <template x-if="q.length >= 2 && results.length === 0 && !loading">
+                  <div style="text-align: center; color: var(--muted); padding: 16px; font-size: 13px;">
+                    Aucun résultat pour « <span x-text="q"></span> ».
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+        @end
         @!themeToggle()
         @if(auth.user)
-          <div class="o-menu__group o-user" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+          <div class="o-menu__group o-user" data-tour="user-menu" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
             <button
               type="button"
               class="o-user__toggle"
@@ -168,6 +273,14 @@
                 @svg('lucide:user-cog', { width: 15, height: 15 })
                 Mon compte
               @end
+              <button
+                type="button"
+                class="o-dropdown__item"
+                x-on:click="open = false; window.dispatchEvent(new CustomEvent('mirador:start-tour'))"
+              >
+                @svg('lucide:sparkles', { width: 15, height: 15 })
+                Visite guidée
+              </button>
               <div class="o-dropdown__divider"></div>
               @form({ route: 'session.destroy', method: 'POST' })
                 <button type="submit" class="o-dropdown__item">
@@ -183,5 +296,40 @@
 
     <main class="o-action-manager">{{{ await $slots.main() }}}</main>
     @include('partials/flash_alerts')
+
+    @if(auth.user)
+      <div
+        x-data="onboardingTour()"
+        data-user-id="{{ auth.user.id }}"
+        data-force-show="{{ flashMessages.get('showOnboarding') ? '1' : '0' }}"
+        x-on:mirador:start-tour.window="start()"
+        x-on:keydown.escape.window="if (active) finish()"
+      >
+        <div class="o-tour-overlay" x-show="active" x-cloak x-on:click.self="finish()">
+          <div
+            class="o-tour-spotlight"
+            x-bind:style="`top: ${rect.top}px; left: ${rect.left}px; width: ${rect.width}px; height: ${rect.height}px;`"
+          ></div>
+          <div class="o-tour-popover" x-bind:style="popoverStyle">
+            <div style="font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em;">
+              Étape <span x-text="stepIndex + 1"></span> / <span x-text="steps.length"></span>
+            </div>
+            <h3 style="font-size: 15px; font-weight: 700; margin: 4px 0 6px;" x-text="steps[stepIndex]?.title"></h3>
+            <p style="font-size: 13px; color: var(--muted); margin: 0 0 14px; line-height: 1.45;" x-text="steps[stepIndex]?.description"></p>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+              <button type="button" class="btn btn--secondary btn--sm" x-on:click="finish()">Passer</button>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="btn btn--secondary btn--sm" x-show="stepIndex > 0" x-on:click="prev()">
+                  Précédent
+                </button>
+                <button type="button" class="btn btn--primary btn--sm" x-on:click="next()">
+                  <span x-text="stepIndex < steps.length - 1 ? 'Suivant' : 'Terminer'"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    @end
   </body>
 </html>

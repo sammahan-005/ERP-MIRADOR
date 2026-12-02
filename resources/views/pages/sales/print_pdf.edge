@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{ document.docTypeLabel }} {{ document.number }}</title>
+    <style>
+      {{ '@page' }} {
+        size: A4;
+        margin: 14mm;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        color: #18181b;
+        font-size: 13px;
+        line-height: 1.45;
+        margin: 0;
+        padding: 0;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 24px;
+        gap: 24px;
+      }
+      .company-name {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0 0 4px 0;
+      }
+      .muted {
+        color: #52525b;
+        font-size: 12.5px;
+      }
+      .doc-box {
+        text-align: right;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #52525b;
+        border: 1px solid #d4d4d8;
+        padding: 2px 8px;
+        border-radius: 4px;
+        margin-bottom: 6px;
+      }
+      .doc-number {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .client-box {
+        border: 1px solid #e4e4e7;
+        border-radius: 6px;
+        padding: 12px 14px;
+        margin-bottom: 20px;
+        background: #fafafa;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+      }
+      th,
+      td {
+        padding: 9px 10px;
+        border-bottom: 1px solid #e4e4e7;
+        text-align: left;
+      }
+      th {
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #52525b;
+        border-bottom: 2px solid #d4d4d8;
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .num {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .totals {
+        display: flex;
+        justify-content: flex-end;
+      }
+      .totals-box {
+        min-width: 260px;
+      }
+      .total-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 3px 0;
+      }
+      .total-final {
+        font-weight: 700;
+        font-size: 15px;
+        border-top: 2px solid #18181b;
+        margin-top: 6px;
+        padding-top: 6px;
+      }
+      .footer {
+        margin-top: 32px;
+        padding-top: 12px;
+        border-top: 1px solid #e4e4e7;
+        font-size: 12px;
+        color: #52525b;
+        white-space: pre-line;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div>
+        <h1 class="company-name">{{ settings.name }}</h1>
+        @if(settings.address)
+          <div class="muted" style="white-space: pre-line;">{{ settings.address }}</div>
+        @end
+        @if(settings.phone || settings.email)
+          <div class="muted">
+            {{ settings.phone || '' }} {{ settings.email ? `· ${settings.email}` : '' }}
+          </div>
+        @end
+        @if(settings.taxId)
+          <div class="muted">NIU / RC : {{ settings.taxId }}</div>
+        @end
+      </div>
+
+      <div class="doc-box">
+        <div class="tag">{{ document.docTypeLabel }}</div>
+        <div class="doc-number">{{ document.number }}</div>
+        <div class="muted">Date : {{ formatDate(document.issueDate) }}</div>
+        @if(document.dueDate)
+          <div class="muted">Échéance : {{ formatDate(document.dueDate) }}</div>
+        @end
+        @if(document.sourceDocument)
+          <div class="muted">Réf. : {{ document.sourceDocument.number }}</div>
+        @end
+      </div>
+    </div>
+
+    <div class="client-box">
+      <div class="tag" style="margin-bottom: 4px;">Client</div>
+      <div style="font-weight: 600;">{{ document.party?.name }}</div>
+      @if(document.party?.address || document.party?.city)
+        <div class="muted">{{ document.party?.address || '' }} {{ document.party?.city || '' }}</div>
+      @end
+      @if(document.party?.taxId)
+        <div class="muted">NIU : {{ document.party.taxId }}</div>
+      @end
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Désignation</th>
+          <th class="num">Qté</th>
+          @if(document.docType !== 'delivery_note')
+            <th class="num">PU HT</th>
+            <th class="num">TVA</th>
+            <th class="num">Total HT</th>
+            <th class="num">Total TTC</th>
+          @end
+        </tr>
+      </thead>
+      <tbody>
+        @each(item in document.items)
+          <tr>
+            <td>{{ item.description }}</td>
+            <td class="mono num">{{ item.quantity }}</td>
+            @if(document.docType !== 'delivery_note')
+              <td class="mono num">{{ formatMoney(item.unitPrice, settings.currency) }}</td>
+              <td class="mono num">{{ item.vatRate }} %</td>
+              <td class="mono num">{{ formatMoney(item.lineTotalHt, settings.currency) }}</td>
+              <td class="mono num">{{ formatMoney(item.lineTotalTtc, settings.currency) }}</td>
+            @end
+          </tr>
+        @end
+      </tbody>
+    </table>
+
+    @if(document.docType !== 'delivery_note')
+      <div class="totals">
+        <div class="totals-box">
+          <div class="total-row">
+            <span>Total HT</span>
+            <span class="mono">{{ formatMoney(document.subtotalHt, settings.currency) }}</span>
+          </div>
+          <div class="total-row">
+            <span>Total TVA</span>
+            <span class="mono">{{ formatMoney(document.totalVat, settings.currency) }}</span>
+          </div>
+          <div class="total-row total-final">
+            <span>Total TTC</span>
+            <span class="mono">{{ formatMoney(document.totalTtc, settings.currency) }}</span>
+          </div>
+        </div>
+      </div>
+    @end
+
+    @if(document.notes)
+      <div style="margin-top: 20px; font-size: 12.5px;" class="muted">
+        <strong>Notes :</strong> {{ document.notes }}
+      </div>
+    @end
+
+    <div style="margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+      <div style="border: 1px dashed #a1a1aa; border-radius: 6px; padding: 10px 12px; min-height: 86px;">
+        <div class="tag" style="margin-bottom: 4px;">
+          @if(document.docType === 'delivery_note')
+            Livreur / Magasinier
+          @elseif(document.docType === 'invoice' || document.docType === 'credit_note')
+            Direction / Comptabilité
+          @else
+            Pour {{ settings.name }}
+          @end
+        </div>
+        <div class="muted" style="font-size: 11px;">Cachet &amp; signature</div>
+      </div>
+
+      <div style="border: 1px dashed #a1a1aa; border-radius: 6px; padding: 10px 12px; min-height: 86px;">
+        <div class="tag" style="margin-bottom: 4px;">
+          @if(document.docType === 'quote')
+            Bon pour accord (Client)
+          @elseif(document.docType === 'delivery_note')
+            Réceptionnaire (Client)
+          @elseif(document.docType === 'order')
+            Validation client
+          @else
+            Accusé de réception client
+          @end
+        </div>
+        <div class="muted" style="font-size: 11px;">Nom, date, cachet &amp; signature</div>
+      </div>
+    </div>
+
+    <div class="footer" style="display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+      <div>
+        @if(settings.invoiceFooter)
+          <div style="white-space: pre-line;">{{ settings.invoiceFooter }}</div>
+        @end
+        <div style="margin-top: 6px;">
+          Contrôle d'authenticité · Code : <strong class="mono">{{ verificationCode }}</strong>
+        </div>
+      </div>
+      @if(qrSvg)
+        <div style="text-align: center; flex-shrink: 0;">
+          <div>{{{ qrSvg }}}</div>
+          <div style="font-size: 10px;">Scanner pour vérifier</div>
+        </div>
+      @end
+    </div>
+  </body>
+</html>
+

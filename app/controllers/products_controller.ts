@@ -13,6 +13,7 @@ export default class ProductsController {
     const search = (request.input('q', '') as string).trim()
     const typeFilter = (request.input('type', '') as string).trim()
     const lowStockOnly = request.input('low_stock', '') === '1'
+    const page = Math.max(1, Number(request.input('page', 1)) || 1)
 
     const query = Product.query().orderBy('is_active', 'desc').orderBy('name', 'asc')
 
@@ -30,7 +31,12 @@ export default class ProductsController {
       query.where('type', 'product').whereRaw('stock_quantity <= stock_alert_threshold')
     }
 
-    const [products, settings] = await Promise.all([query, CompanySetting.getSingleton()])
+    const [products, settings] = await Promise.all([
+      query.paginate(page, 25),
+      CompanySetting.getSingleton(),
+    ])
+    products.baseUrl(request.url())
+    products.queryString(request.qs())
 
     return view.render('pages/products/index', {
       products,

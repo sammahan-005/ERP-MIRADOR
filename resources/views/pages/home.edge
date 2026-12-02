@@ -5,8 +5,8 @@
       <div class="lp-container">
         <div class="lp-odoo-hero__center">
           <div class="lp-startup-badge lp-anim-up" style="--d: 40ms;">
-            <span class="lp-startup-badge__tag">MIRADOR 2.4</span>
-            <span>La plateforme de gestion nouvelle génération pour PME &amp; startups</span>
+            <span class="lp-startup-badge__tag">MIRADOR 3.0</span>
+            <span>La plateforme ERP nouvelle génération pour PME &amp; startups</span>
           </div>
 
           <h1 class="lp-odoo-title lp-anim-up" style="--d: 120ms;">
@@ -26,8 +26,8 @@
           </h1>
 
           <p class="lp-odoo-sub lp-anim-up" style="--d: 210ms;">
-            Simple, rapide, redoutablement efficace. Gérez vos ventes, votre facturation, vos stocks
-            et la paie de vos équipes sans jongler entre Excel, WhatsApp et des carnets papier.
+            Simple, rapide, redoutablement efficace. Gérez vos ventes, vos achats fournisseurs,
+            vos inventaires, votre trésorerie et la paie de vos équipes — avec PDF certifiés par QR Code.
           </p>
 
           <div class="lp-odoo-cta-wrap lp-anim-up" style="--d: 300ms;">
@@ -62,7 +62,7 @@
                   stroke-linejoin="round"
                 />
               </svg>
-              <span>Prêt en 2 min · Natif FCFA, EUR &amp; USD !</span>
+              <span>Prêt en 2 min · Tutoriel guidé intégré &amp; natif FCFA !</span>
             </div>
           </div>
 
@@ -133,7 +133,7 @@
                 @svg('lucide:file-text', { width: 26, height: 26 })
               </span>
               <strong>Facturation</strong>
-              <small>Devis &amp; Factures</small>
+              <small>Devis, BL &amp; Avoirs</small>
             </a>
 
             <a
@@ -144,38 +144,86 @@
               <span class="lp-apptile__icon" style="background: #fef3c7; color: #b45309;">
                 @svg('lucide:building-2', { width: 26, height: 26 })
               </span>
-              <strong>Tiers</strong>
-              <small>Clients &amp; Fourn.</small>
+              <strong>Tiers &amp; CRM</strong>
+              <small>Relances &amp; Suivi</small>
+            </a>
+
+            <a
+              href="{{ auth?.user ? route('purchases.index') : route('new_account.create') }}"
+              class="lp-apptile lp-anim-tile"
+              style="--i: 4;"
+            >
+              <span class="lp-apptile__icon" style="background: #fae8ff; color: #86198f;">
+                @svg('lucide:shopping-cart', { width: 26, height: 26 })
+              </span>
+              <strong>Achats</strong>
+              <small>BCF, Réceptions &amp; FAF</small>
             </a>
 
             <a
               href="{{ auth?.user ? route('products.index') : route('new_account.create') }}"
               class="lp-apptile lp-anim-tile"
-              style="--i: 4;"
+              style="--i: 5;"
             >
               <span class="lp-apptile__icon" style="background: #e0f2fe; color: #0369a1;">
                 @svg('lucide:package', { width: 26, height: 26 })
               </span>
               <strong>Inventaire</strong>
-              <small>Catalogue &amp; Seuils</small>
+              <small>Stock réservé &amp; Dispo</small>
             </a>
 
             <a
               href="{{ auth?.user ? route('stock_movements.index') : route('new_account.create') }}"
               class="lp-apptile lp-anim-tile"
-              style="--i: 5;"
+              style="--i: 6;"
             >
               <span class="lp-apptile__icon" style="background: #f1f5f9; color: #334155;">
                 @svg('lucide:arrow-left-right', { width: 26, height: 26 })
               </span>
               <strong>Mouvements</strong>
-              <small>Entrées &amp; Sorties</small>
+              <small>Entrées, Sorties &amp; CSV</small>
+            </a>
+
+            <a
+              href="{{ auth?.user ? route('inventory_counts.index') : route('new_account.create') }}"
+              class="lp-apptile lp-anim-tile"
+              style="--i: 7;"
+            >
+              <span class="lp-apptile__icon" style="background: #e0e7ff; color: #3730a3;">
+                @svg('lucide:clipboard-check', { width: 26, height: 26 })
+              </span>
+              <strong>Inventaires</strong>
+              <small>Comptages physiques</small>
+            </a>
+
+            <a
+              href="{{ auth?.user ? route('finance.aging') : route('new_account.create') }}"
+              class="lp-apptile lp-anim-tile"
+              style="--i: 8;"
+            >
+              <span class="lp-apptile__icon" style="background: #fee2e2; color: #b91c1c;">
+                @svg('lucide:bar-chart-3', { width: 26, height: 26 })
+              </span>
+              <strong>Balance âgée</strong>
+              <small>Créances &amp; Retards</small>
+            </a>
+
+            <a
+              href="{{ auth?.user ? route('finance.cashflow') : route('new_account.create') }}"
+              class="lp-apptile lp-anim-tile"
+              style="--i: 9;"
+            >
+              <span class="lp-apptile__icon" style="background: #d1fae5; color: #065f46;">
+                @svg('lucide:wallet', { width: 26, height: 26 })
+              </span>
+              <strong>Trésorerie</strong>
+              <small>Encaissements vs Paie</small>
             </a>
 
             <a
               href="{{ auth?.user ? route('hr.employees.index') : route('new_account.create') }}"
               class="lp-apptile lp-anim-tile"
-              style="--i: 6;"
+              style="--i: 10;"
             >
               <span class="lp-apptile__icon" style="background: #fce7f3; color: #be185d;">
                 @svg('lucide:users', { width: 26, height: 26 })
@@ -187,7 +235,7 @@
             <a
               href="{{ auth?.user ? route('hr.attendances.index') : route('new_account.create') }}"
               class="lp-apptile lp-anim-tile"
-              style="--i: 7;"
+              style="--i: 11;"
             >
               <span class="lp-apptile__icon" style="background: #ccfbf1; color: #0f766e;">
                 @svg('lucide:clock', { width: 26, height: 26 })
@@ -199,25 +247,37 @@
             <a
               href="{{ auth?.user ? route('hr.leaves.index') : route('new_account.create') }}"
               class="lp-apptile lp-anim-tile"
-              style="--i: 8;"
+              style="--i: 12;"
             >
               <span class="lp-apptile__icon" style="background: #ffedd5; color: #c2410c;">
                 @svg('lucide:calendar-days', { width: 26, height: 26 })
               </span>
               <strong>Congés</strong>
-              <small>Validations RH</small>
+              <small>Jours ouvrés &amp; Soldes</small>
             </a>
 
             <a
               href="{{ auth?.user ? route('hr.payroll.index') : route('new_account.create') }}"
               class="lp-apptile lp-anim-tile"
-              style="--i: 9;"
+              style="--i: 13;"
             >
               <span class="lp-apptile__icon" style="background: #ecfccb; color: #4d7c0f;">
                 @svg('lucide:banknote', { width: 26, height: 26 })
               </span>
-              <strong>Paie</strong>
-              <small>Salaires &amp; Avances</small>
+              <strong>Paie &amp; PDF</strong>
+              <small>Bulletins &amp; Avances</small>
+            </a>
+
+            <a
+              href="{{ auth?.user && auth.user.isAdmin ? route('settings.audit_logs.index') : route('new_account.create') }}"
+              class="lp-apptile lp-anim-tile"
+              style="--i: 14;"
+            >
+              <span class="lp-apptile__icon" style="background: #f3f4f6; color: #111827;">
+                @svg('lucide:shield-check', { width: 26, height: 26 })
+              </span>
+              <strong>Audit &amp; QR</strong>
+              <small>Traçabilité &amp; Ctrl+K</small>
             </a>
           </div>
         </div>
@@ -228,20 +288,20 @@
     <section class="lp-trust">
       <div class="lp-container lp-velocity">
         <div class="lp-velocity__item lp-reveal" style="--d: 0ms;">
-          <strong class="mono">10 apps</strong>
-          <span>intégrées nativement dans un seul abonnement</span>
+          <strong class="mono">15 modules</strong>
+          <span>Ventes, Achats, Stock, Finance, RH &amp; Audit intégrés</span>
         </div>
         <div class="lp-velocity__item lp-reveal" style="--d: 80ms;">
           <strong class="mono">1 clic</strong>
-          <span>pour convertir Devis → Commande → Facture</span>
+          <span>Devis → Commande → Bon de livraison → Facture → Avoir</span>
         </div>
         <div class="lp-velocity__item lp-reveal" style="--d: 160ms;">
-          <strong class="mono">6 rôles RBAC</strong>
-          <span>pour sécuriser les accès par département</span>
+          <strong class="mono">QR Code HMAC</strong>
+          <span>anti-fraude &amp; signatures sur vos PDF officiels</span>
         </div>
         <div class="lp-velocity__item lp-reveal" style="--d: 240ms;">
-          <strong class="mono">100 % Web</strong>
-          <span>accessible au bureau, au dépôt ou en déplacement</span>
+          <strong class="mono">Ctrl+K &amp; Tuto</strong>
+          <span>recherche globale et visite guidée dès la connexion</span>
         </div>
       </div>
     </section>
@@ -279,9 +339,9 @@
               encaissée en une ou plusieurs fois.
             </p>
             <ul class="lp-checklist">
-              <li>Suivi instantané des règlements partiels (Mobile Money, Espèces, Virement)</li>
-              <li>Alerte automatique dès qu'une référence passe sous son seuil critique</li>
-              <li>Factures et devis PDF propres avec NIU, RC et coordonnées bancaires</li>
+              <li>Devis, commandes (avec stock réservé), bons de livraison, factures et avoirs partiels ou totaux</li>
+              <li>Achats fournisseurs : commandes, réceptions en stock, factures fournisseurs et règlements</li>
+              <li>PDF officiels avec espaces de signature et QR Code anti-fraude vérifiable en ligne</li>
             </ul>
           </div>
         </div>
@@ -315,9 +375,9 @@
               des salaires de base, des primes accordées et des acomptes déjà perçus.
             </p>
             <ul class="lp-checklist">
-              <li>Validation ou refus des demandes de congés en un clic par le manager</li>
-              <li>Historique complet des acomptes et versements par collaborateur</li>
-              <li>Espace « Mon compte » pour que chacun gère son profil et sa sécurité</li>
+              <li>Congés calculés en jours ouvrés, détection des chevauchements et suivi du solde annuel</li>
+              <li>Bulletins de paie PDF avec absences/retards du mois et espaces de signature</li>
+              <li>Recherche rapide globale (Ctrl+K) et journal d'audit intégral réservé à l'administrateur</li>
             </ul>
           </div>
         </div>
@@ -365,20 +425,20 @@
             </div>
             <ul>
               <li>
-                <strong>Chaîne commerciale continue</strong>
-                <span>Pipeline → Devis → Commande → Facture PDF avec numérotation automatique.</span>
+                <strong>Chaîne commerciale &amp; achats complète</strong>
+                <span>Devis → Commande → Bon de livraison → Facture → Avoir partiel/total, et achats fournisseurs.</span>
               </li>
               <li>
-                <strong>Inventaire branché sur les ventes</strong>
-                <span>Le magasinier déstocke la commande confirmée, le journal trace chaque mouvement.</span>
+                <strong>Stock réservé &amp; inventaires physiques</strong>
+                <span>Réservation automatique à la commande, sessions de comptage physique et traçabilité totale.</span>
               </li>
               <li>
-                <strong>Suivi exact du reste à encaisser</strong>
-                <span>Historique des paiements partiels ou complets rattaché à chaque facture.</span>
+                <strong>Balance âgée, trésorerie &amp; exports CSV</strong>
+                <span>Suivi des factures en retard, flux encaissements/décaissements et exports Excel en 1 clic.</span>
               </li>
               <li>
-                <strong>Portail RH &amp; Paie intégré</strong>
-                <span>Pointage horodaté, congés validés et calcul automatique du reste à payer.</span>
+                <strong>Sécurité anti-fraude, PDF &amp; audit intégral</strong>
+                <span>QR Code HMAC vérifiable, signatures sur PDF, portail RH/Paie PDF et journal d'audit admin.</span>
               </li>
             </ul>
           </div>
@@ -473,7 +533,7 @@
               <strong>Administrateur &amp; Manager</strong>
               <span class="erp-badge">Pilotage 360°</span>
             </div>
-            <p>Vision complète du CA, gestion des comptes employés, attribution des rôles, validation des congés et configuration.</p>
+            <p>Vision complète du CA, gestion des employés, validation des congés, configuration et journal d'audit (Admin).</p>
           </div>
 
           <div class="lp-role lp-reveal" style="--d: 60ms;">
@@ -481,7 +541,7 @@
               <strong>Commercial</strong>
               <span class="erp-badge">Ventes &amp; CRM</span>
             </div>
-            <p>Gère son pipeline Kanban, ses clients attribués et la création de ses devis et commandes.</p>
+            <p>Gère son pipeline Kanban, ses relances CRM, ses clients attribués, ses devis (avec remises) et commandes.</p>
           </div>
 
           <div class="lp-role lp-reveal" style="--d: 120ms;">
@@ -489,7 +549,7 @@
               <strong>Comptable</strong>
               <span class="erp-badge">Finance &amp; Paie</span>
             </div>
-            <p>Supervise toutes les factures, encaisse les règlements clients et enregistre la paie et les avances.</p>
+            <p>Supervise factures, avoirs, règlements clients/fournisseurs, balance âgée, trésorerie, exports CSV et paie PDF.</p>
           </div>
 
           <div class="lp-role lp-reveal" style="--d: 180ms;">
@@ -497,7 +557,7 @@
               <strong>Magasinier / Stock</strong>
               <span class="erp-badge">Logistique</span>
             </div>
-            <p>Administre le catalogue, surveille les seuils d'alerte, trace les mouvements et déstocke les commandes.</p>
+            <p>Surveille le stock disponible/réservé, prépare les bons de livraison, réceptionne les achats et valide les inventaires.</p>
           </div>
 
           <div class="lp-role lp-reveal" style="--d: 240ms;">

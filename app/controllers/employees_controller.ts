@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { DateTime } from 'luxon'
 import User, { USER_ROLES, USER_ROLE_LABELS } from '#models/user'
+import AuditService from '#services/audit_service'
 import { manageEmployees } from '#abilities/main'
 import { createEmployeeValidator, updateEmployeeValidator } from '#validators/employee'
 
@@ -10,6 +11,7 @@ export default class EmployeesController {
 
     const search = (request.input('q', '') as string).trim()
     const roleFilter = (request.input('role', '') as string).trim()
+    const page = Math.max(1, Number(request.input('page', 1)) || 1)
 
     const query = User.query().orderBy('is_active', 'desc').orderBy('full_name', 'asc')
 
@@ -26,7 +28,9 @@ export default class EmployeesController {
       query.where('role', roleFilter)
     }
 
-    const employees = await query
+    const employees = await query.paginate(page, 25)
+    employees.baseUrl(request.url())
+    employees.queryString(request.qs())
 
     return view.render('pages/hr/employees/index', {
       employees,
@@ -47,13 +51,13 @@ export default class EmployeesController {
     })
   }
 
-  async store({ request, response, session, bouncer }: HttpContext) {
+  async store({ request, response, session, auth, bouncer }: HttpContext) {
     await bouncer.authorize(manageEmployees)
 
     const payload = await request.validateUsing(createEmployeeValidator)
     const hiredAt = payload.hiredAt ? DateTime.fromISO(payload.hiredAt) : null
 
-    await User.create({
+    const created = await User.create({
       fullName: payload.fullName,
       email: payload.email,
       password: payload.password,
@@ -64,6 +68,14 @@ export default class EmployeesController {
       baseSalary: payload.baseSalary,
       hiredAt: hiredAt && hiredAt.isValid ? hiredAt : null,
       isActive: payload.isActive ?? true,
+    })
+
+    await AuditService.log({
+      userId: auth.user!.id,
+      action: 'employee.create',
+      entityType: 'user',
+      entityId: created.id,
+      summary: `Employé ${created.email} créé (rôle : ${created.role})`,
     })
 
     session.flash('success', 'Employé créé avec succès.')
@@ -96,6 +108,7 @@ export default class EmployeesController {
       return response.redirect().back()
     }
 
+    const previousRole = employee.role
     const hiredAt = payload.hiredAt ? DateTime.fromISO(payload.hiredAt) : null
 
     employee.merge({
@@ -116,6 +129,17 @@ export default class EmployeesController {
 
     await employee.save()
 
+    await AuditService.log({
+      userId: auth.user!.id,
+      action: 'employee.update',
+      entityType: 'user',
+      entityId: employee.id,
+      summary:
+        previousRole !== employee.role
+          ? `Fiche ${employee.email} mise à jour (rôle : ${previousRole} → ${employee.role})`
+          : `Fiche ${employee.email} mise à jour`,
+    })
+
     session.flash('success', 'Fiche employé mise à jour.')
     return response.redirect().toRoute('hr.employees.index')
   }
@@ -131,6 +155,14 @@ export default class EmployeesController {
 
     employee.isActive = !employee.isActive
     await employee.save()
+
+    await AuditService.log({
+      userId: auth.user!.id,
+      action: employee.isActive ? 'employee.activate' : 'employee.deactivate',
+      entityType: 'user',
+      entityId: employee.id,
+      summary: `Compte ${employee.email} ${employee.isActive ? 'réactivé' : 'désactivé'}`,
+    })
 
     session.flash(
       'success',

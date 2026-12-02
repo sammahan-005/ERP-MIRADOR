@@ -7,6 +7,7 @@ export const salesDocumentValidator = vine.create({
   issueDate: vine.string().trim(),
   dueDate: vine.string().trim().nullable().optional(),
   notes: vine.string().trim().maxLength(1000).nullable().optional(),
+  globalDiscountRate: vine.number().min(0).max(100).withoutDecimals().optional(),
   items: vine
     .array(
       vine.object({
@@ -15,6 +16,7 @@ export const salesDocumentValidator = vine.create({
         quantity: vine.number().min(1).withoutDecimals(),
         unitPrice: vine.number().min(0).withoutDecimals(),
         vatRate: vine.number().min(0).max(100).withoutDecimals(),
+        discountRate: vine.number().min(0).max(100).withoutDecimals().optional(),
       })
     )
     .minLength(1),

@@ -95,6 +95,11 @@
                     >
                       {{ product.stockQuantity }} {{ product.unit }}
                     </span>
+                    @if(product.reservedQuantity > 0)
+                      <div style="font-size: 11.5px; color: var(--muted);">
+                        Dispo : {{ product.availableStock }} (rés. {{ product.reservedQuantity }})
+                      </div>
+                    @end
                     @if(product.isLowStock)
                       <span class="erp-badge erp-badge--danger">
                         Alerte ≤ {{ product.stockAlertThreshold }}
@@ -132,6 +137,7 @@
           </tbody>
         </table>
       </div>
+      @!pagination({ paginator: products })
     </div>
   @end
 @end

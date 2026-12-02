@@ -1,7 +1,6 @@
 import db from '@adonisjs/lucid/services/db'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import { DateTime } from 'luxon'
-import DocumentSequence from '#models/document_sequence'
 
 export default class DocumentNumberingService {
   /**
@@ -16,26 +15,17 @@ export default class DocumentNumberingService {
     const year = yearly ? DateTime.now().year : 0
 
     const run = async (trx: TransactionClientContract) => {
-      let sequence = await DocumentSequence.query({ client: trx })
-        .where('prefix', prefix)
-        .where('year', year)
-        .first()
+      const result = await trx.rawQuery(
+        `INSERT INTO document_sequences (prefix, year, last_number)
+         VALUES (?, ?, 1)
+         ON CONFLICT (prefix, year) DO UPDATE SET last_number = document_sequences.last_number + 1
+         RETURNING last_number`,
+        [prefix, year]
+      )
+      const rows = Array.isArray(result) ? result : (result?.rows ?? [])
+      const lastNumber = Number(rows[0]?.last_number ?? rows[0]?.lastNumber ?? 1)
 
-      if (!sequence) {
-        sequence = await DocumentSequence.create(
-          {
-            prefix,
-            year,
-            lastNumber: 1,
-          },
-          { client: trx }
-        )
-      } else {
-        sequence.lastNumber += 1
-        await sequence.useTransaction(trx).save()
-      }
-
-      const num = String(sequence.lastNumber).padStart(pad, '0')
+      const num = String(lastNumber).padStart(pad, '0')
       return yearly ? `${prefix}-${year}-${num}` : `${prefix}-${num}`
     }
 

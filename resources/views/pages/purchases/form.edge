@@ -1,0 +1,256 @@
+@let(isEdit = Boolean(document))
+@let(initialItems = isEdit ? document.items.map((it) => ({
+  productId: it.productId ? String(it.productId) : '',
+  description: it.description,
+  quantity: it.quantity,
+  unitCost: it.unitCost,
+  vatRate: it.vatRate,
+})) : [{ productId: '', description: '', quantity: 1, unitCost: 0, vatRate: settings.defaultVatRate }])
+@layouts.app({ title: isEdit ? `Modifier ${document.number}` : `Nouveau ${docTypeLabels[docType]}` })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">
+          {{ isEdit ? `Modifier ${document.number}` : `Nouveau ${docTypeLabels[docType]}` }}
+        </h1>
+        <p class="erp-header__subtitle">
+          Lignes d'achats fournisseurs. Totaux calculés en {{ settings.currency }}.
+        </p>
+      </div>
+      <a href="{{ route('purchases.index') }}" class="btn btn--secondary btn--sm">
+        @svg('lucide:arrow-left', { width: 14, height: 14 })
+        Retour aux achats
+      </a>
+    </div>
+
+    <div
+      class="erp-card"
+      x-data="purchaseForm({
+        products: {{ JSON.stringify(products.map((p) => ({ id: String(p.id), name: p.name, sku: p.sku, costPrice: p.costPrice, vatRate: p.vatRate }))) }},
+        items: {{ JSON.stringify(initialItems) }},
+        defaultVat: {{ settings.defaultVatRate }}
+      })"
+    >
+      @form({
+        route: isEdit ? 'purchases.update' : 'purchases.store',
+        params: isEdit ? { id: document.id } : undefined,
+        method: 'POST',
+        class: 'form',
+      })
+        <div class="erp-grid erp-grid--3" style="margin-bottom: 20px;">
+          @if(!isEdit)
+            @field.root({ name: 'docType' })
+              @!field.label({ text: 'Type de document' })
+              <select name="docType" class="input" required>
+                @each(t in docTypes)
+                  <option value="{{ t }}" {{ docType === t ? 'selected' : '' }}>
+                    {{ docTypeLabels[t] }}
+                  </option>
+                @end
+              </select>
+              @!field.error()
+            @end
+          @end
+
+          @field.root({ name: 'partyId' })
+            @!field.label({ text: 'Fournisseur' })
+            <select name="partyId" class="input" required>
+              <option value="">Sélectionner un fournisseur...</option>
+              @each(p in parties)
+                <option
+                  value="{{ p.id }}"
+                  {{ String(old('partyId', document?.partyId ?? '')) === String(p.id) ? 'selected' : '' }}
+                >
+                  {{ p.code }} · {{ p.name }}
+                </option>
+              @end
+            </select>
+            @!field.error()
+          @end
+
+          @field.root({ name: 'issueDate' })
+            @!field.label({ text: "Date d'émission" })
+            @!input.control({ type: 'date', value: old('issueDate', today), required: true })
+            @!field.error()
+          @end
+
+          @field.root({ name: 'dueDate' })
+            @!field.label({ text: "Date d'échéance" })
+            @!input.control({ type: 'date', value: old('dueDate', defaultDueDate) })
+            @!field.error()
+          @end
+        </div>
+
+        <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+          <h2 style="font-size: 15px; font-weight: 600;">Lignes d'achat</h2>
+          <button type="button" class="btn btn--secondary btn--sm" x-on:click="addLine()">
+            @svg('lucide:plus', { width: 14, height: 14 })
+            Ajouter une ligne
+          </button>
+        </div>
+
+        <div class="erp-table-wrap" style="margin-bottom: 20px;">
+          <table class="erp-table">
+            <thead>
+              <tr>
+                <th style="width: 22%;">Article</th>
+                <th style="width: 28%;">Désignation</th>
+                <th style="width: 10%;">Qté</th>
+                <th style="width: 15%;">Coût unit. HT</th>
+                <th style="width: 10%;">TVA %</th>
+                <th style="width: 12%;">Total TTC</th>
+                <th style="width: 3%;"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="(line, index) in items" :key="index">
+                <tr>
+                  <td>
+                    <select
+                      class="input"
+                      :name="`items[${index}][productId]`"
+                      x-model="line.productId"
+                      x-on:change="onProductChange(index)"
+                    >
+                      <option value="">Libre</option>
+                      <template x-for="p in products" :key="p.id">
+                        <option :value="p.id" x-text="`${p.sku} · ${p.name}`"></option>
+                      </template>
+                    </select>
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      class="input"
+                      :name="`items[${index}][description]`"
+                      x-model="line.description"
+                      required
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      min="1"
+                      class="input mono"
+                      :name="`items[${index}][quantity]`"
+                      x-model.number="line.quantity"
+                      required
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      min="0"
+                      class="input mono"
+                      :name="`items[${index}][unitCost]`"
+                      x-model.number="line.unitCost"
+                      required
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      class="input mono"
+                      :name="`items[${index}][vatRate]`"
+                      x-model.number="line.vatRate"
+                      required
+                    />
+                  </td>
+                  <td class="mono" style="white-space: nowrap;" x-text="formatNum(lineTtc(line))"></td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn btn--secondary btn--sm"
+                      x-on:click="removeLine(index)"
+                      x-show="items.length > 1"
+                    >
+                      ×
+                    </button>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+          <div style="min-width: 260px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 4px;">
+              <span style="color: var(--muted);">Total HT</span>
+              <span class="mono" x-text="formatNum(totalHt())"></span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 6px;">
+              <span style="color: var(--muted);">Total TVA</span>
+              <span class="mono" x-text="formatNum(totalVat())"></span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-weight: 600; font-size: 16px; border-top: 1px solid var(--line); padding-top: 6px;">
+              <span>Total TTC</span>
+              <span class="mono" x-text="`${formatNum(totalTtc())} {{ settings.currency }}`"></span>
+            </div>
+          </div>
+        </div>
+
+        @field.root({ name: 'notes' })
+          @!field.label({ text: 'Notes' })
+          @!textarea.control({ value: old('notes', document?.notes ?? ''), rows: 2 })
+          @!field.error()
+        @end
+
+        <div class="form__actions" style="margin-top: 20px;">
+          <button type="submit" class="btn btn--primary">
+            {{ isEdit ? 'Enregistrer les modifications' : 'Créer le document' }}
+          </button>
+        </div>
+      @end
+    </div>
+
+    <script>
+      function purchaseForm(cfg) {
+        return {
+          products: cfg.products || [],
+          items: cfg.items || [],
+          defaultVat: cfg.defaultVat ?? 18,
+          addLine() {
+            this.items.push({ productId: '', description: '', quantity: 1, unitCost: 0, vatRate: this.defaultVat })
+          },
+          removeLine(idx) {
+            if (this.items.length > 1) this.items.splice(idx, 1)
+          },
+          onProductChange(idx) {
+            const line = this.items[idx]
+            const prod = this.products.find((p) => p.id === String(line.productId))
+            if (prod) {
+              line.description = prod.name
+              line.unitCost = prod.costPrice
+              line.vatRate = prod.vatRate
+            }
+          },
+          lineHt(l) {
+            return (Number(l.quantity) || 0) * (Number(l.unitCost) || 0)
+          },
+          lineVat(l) {
+            return Math.round((this.lineHt(l) * (Number(l.vatRate) || 0)) / 100)
+          },
+          lineTtc(l) {
+            return this.lineHt(l) + this.lineVat(l)
+          },
+          totalHt() {
+            return this.items.reduce((s, l) => s + this.lineHt(l), 0)
+          },
+          totalVat() {
+            return this.items.reduce((s, l) => s + this.lineVat(l), 0)
+          },
+          totalTtc() {
+            return this.items.reduce((s, l) => s + this.lineTtc(l), 0)
+          },
+          formatNum(v) {
+            return new Intl.NumberFormat('fr-FR').format(Math.round(v))
+          },
+        }
+      }
+    </script>
+  @end
+@end
+

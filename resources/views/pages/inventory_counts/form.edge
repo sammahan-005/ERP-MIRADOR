@@ -1,0 +1,70 @@
+@layouts.app({ title: 'Nouvel inventaire physique' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Nouvelle session d'inventaire</h1>
+        <p class="erp-header__subtitle">
+          Saisissez les quantités comptées physiquement en entrepôt.
+        </p>
+      </div>
+      <a href="{{ route('inventory_counts.index') }}" class="btn btn--secondary btn--sm">
+        @svg('lucide:arrow-left', { width: 14, height: 14 })
+        Retour
+      </a>
+    </div>
+
+    <div class="erp-card">
+      @form({ route: 'inventory_counts.store', method: 'POST', class: 'form' })
+        <div class="erp-table-wrap" style="margin-bottom: 20px;">
+          <table class="erp-table">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Produit</th>
+                <th>Stock théorique</th>
+                <th style="width: 160px;">Quantité comptée</th>
+              </tr>
+            </thead>
+            <tbody>
+              @each((p, idx) in products)
+                <tr>
+                  <td class="mono">{{ p.sku }}</td>
+                  <td>{{ p.name }}</td>
+                  <td class="mono">{{ p.stockQuantity }} {{ p.unit }}</td>
+                  <td>
+                    <input type="hidden" name="items[{{ idx }}][productId]" value="{{ p.id }}" />
+                    <input
+                      type="number"
+                      min="0"
+                      name="items[{{ idx }}][countedQuantity]"
+                      value="{{ p.stockQuantity }}"
+                      class="input mono"
+                      required
+                    />
+                  </td>
+                </tr>
+              @else
+                <tr>
+                  <td colspan="4" style="text-align: center; padding: 24px; color: var(--muted);">
+                    Aucun produit physique actif dans le catalogue.
+                  </td>
+                </tr>
+              @end
+            </tbody>
+          </table>
+        </div>
+
+        @field.root({ name: 'notes' })
+          @!field.label({ text: 'Notes d\'inventaire' })
+          @!textarea.control({ rows: 2, placeholder: 'Ex: Inventaire mensuel entrepôt principal' })
+          @!field.error()
+        @end
+
+        <div class="form__actions" style="margin-top: 16px;">
+          <button type="submit" class="btn btn--primary">Enregistrer le comptage (brouillon)</button>
+        </div>
+      @end
+    </div>
+  @end
+@end
+

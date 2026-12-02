@@ -1,0 +1,28 @@
+@if(paginator && paginator.hasPages)
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid var(--line); flex-wrap: wrap; gap: 12px;">
+    <div style="font-size: 13px; color: var(--muted);">
+      Page {{ paginator.currentPage }} sur {{ paginator.lastPage }} · {{ paginator.total }} résultat(s)
+    </div>
+    <div style="display: flex; gap: 6px; align-items: center;">
+      @if(paginator.currentPage > 1)
+        <a href="{{ paginator.getPreviousPageUrl() }}" class="btn btn--secondary btn--sm">
+          Précédent
+        </a>
+      @else
+        <span class="btn btn--secondary btn--sm" style="opacity: 0.45; pointer-events: none;">
+          Précédent
+        </span>
+      @end
+
+      @if(paginator.hasMorePages)
+        <a href="{{ paginator.getNextPageUrl() }}" class="btn btn--secondary btn--sm">
+          Suivant
+        </a>
+      @else
+        <span class="btn btn--secondary btn--sm" style="opacity: 0.45; pointer-events: none;">
+          Suivant
+        </span>
+      @end
+    </div>
+  </div>
+@end

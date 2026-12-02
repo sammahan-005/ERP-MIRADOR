@@ -1,0 +1,95 @@
+@layouts.app({ title: 'Balance âgée' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Balance âgée des créances</h1>
+        <p class="erp-header__subtitle">
+          Suivi des factures impayées ou partielles par ancienneté d'échéance.
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <a href="{{ route('finance.cashflow') }}" class="btn btn--secondary btn--sm">Trésorerie</a>
+        <a href="{{ route('sales.index', {}, { qs: { overdue: 1 } }) }}" class="btn btn--secondary btn--sm">
+          Factures en retard
+        </a>
+      </div>
+    </div>
+
+    <div class="erp-kpis" style="margin-bottom: 24px;">
+      <div class="erp-kpi">
+        <div class="erp-kpi__label">Total à recouvrer</div>
+        <div class="erp-kpi__value mono">{{ formatMoney(totalReceivable, settings.currency) }}</div>
+      </div>
+      <div class="erp-kpi">
+        <div class="erp-kpi__label">{{ buckets.upcoming.label }} ({{ buckets.upcoming.count }})</div>
+        <div class="erp-kpi__value mono">{{ formatMoney(buckets.upcoming.total, settings.currency) }}</div>
+      </div>
+      <div class="erp-kpi">
+        <div class="erp-kpi__label">{{ buckets.days1to30.label }} ({{ buckets.days1to30.count }})</div>
+        <div class="erp-kpi__value mono">{{ formatMoney(buckets.days1to30.total, settings.currency) }}</div>
+      </div>
+      <div class="erp-kpi">
+        <div class="erp-kpi__label">{{ buckets.days31to60.label }} ({{ buckets.days31to60.count }})</div>
+        <div class="erp-kpi__value mono">{{ formatMoney(buckets.days31to60.total, settings.currency) }}</div>
+      </div>
+      <div class="erp-kpi">
+        <div class="erp-kpi__label">{{ buckets.over60.label }} ({{ buckets.over60.count }})</div>
+        <div class="erp-kpi__value mono" style="{{ buckets.over60.total > 0 ? 'color: var(--danger);' : '' }}">
+          {{ formatMoney(buckets.over60.total, settings.currency) }}
+        </div>
+      </div>
+    </div>
+
+    <div class="erp-card erp-card--flush">
+      <div class="erp-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Facture</th>
+              <th>Client</th>
+              <th>Échéance</th>
+              <th>Retard</th>
+              <th>Total TTC</th>
+              <th>Reste dû</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @each(row in rows)
+              <tr>
+                <td class="mono">
+                  <a href="{{ route('sales.show', { id: row.document.id }) }}" style="font-weight: 600;">
+                    {{ row.document.number }}
+                  </a>
+                </td>
+                <td>{{ row.document.party?.name || '—' }}</td>
+                <td class="mono">{{ formatDate(row.document.dueDate) }}</td>
+                <td>
+                  @if(row.daysOverdue > 0)
+                    <span class="erp-badge erp-badge--danger">{{ row.daysOverdue }} j</span>
+                  @else
+                    <span class="erp-badge erp-badge--ok">À échoir</span>
+                  @end
+                </td>
+                <td class="mono">{{ formatMoney(row.document.totalTtc, settings.currency) }}</td>
+                <td class="mono" style="font-weight: 600;">{{ formatMoney(row.remaining, settings.currency) }}</td>
+                <td style="text-align: right;">
+                  <a href="{{ route('sales.show', { id: row.document.id }) }}" class="btn btn--secondary btn--sm">
+                    Encaisser
+                  </a>
+                </td>
+              </tr>
+            @else
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 32px; color: var(--muted);">
+                  Aucune créance en attente.
+                </td>
+              </tr>
+            @end
+          </tbody>
+        </table>
+      </div>
+    </div>
+  @end
+@end
+

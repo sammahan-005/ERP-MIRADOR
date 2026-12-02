@@ -84,4 +84,13 @@ export default class User extends compose(UserSchema, withAuthFinder(hash)) {
   get canManagePayments(): boolean {
     return this.role === 'admin' || this.role === 'manager' || this.role === 'accountant'
   }
+
+  get canManagePurchases(): boolean {
+    return (
+      this.role === 'admin' ||
+      this.role === 'manager' ||
+      this.role === 'warehouse' ||
+      this.role === 'accountant'
+    )
+  }
 }

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bulletin de paie {{ employee.fullName || employee.email }} — {{ summary.period }}</title>
+    <style>
+      {{ '@page' }} {
+        size: A4;
+        margin: 14mm;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        color: #18181b;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        border-bottom: 2px solid #18181b;
+        padding-bottom: 12px;
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .box {
+        border: 1px solid #e4e4e7;
+        border-radius: 6px;
+        padding: 12px 14px;
+        margin-bottom: 20px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+      }
+      th,
+      td {
+        padding: 8px 10px;
+        border-bottom: 1px solid #e4e4e7;
+        text-align: left;
+      }
+      th {
+        font-size: 11.5px;
+        text-transform: uppercase;
+        color: #52525b;
+      }
+      .num {
+        text-align: right;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div>
+        <h1 style="margin: 0 0 4px 0; font-size: 18px;">{{ settings.name }}</h1>
+        @if(settings.address)
+          <div style="color: #52525b; font-size: 12px;">{{ settings.address }}</div>
+        @end
+        @if(settings.taxId)
+          <div style="color: #52525b; font-size: 12px;">NIU / RC : {{ settings.taxId }}</div>
+        @end
+      </div>
+      <div style="text-align: right;">
+        <div style="font-weight: 700; font-size: 16px;">BULLETIN DE PAIE</div>
+        <div class="mono">Période : {{ summary.period }}</div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div><strong>Collaborateur :</strong> {{ employee.fullName || employee.email }}</div>
+      <div><strong>Poste / Département :</strong> {{ employee.jobTitle || '—' }} {{ employee.department ? `· ${employee.department}` : '' }}</div>
+      <div><strong>Absences / Retards sur la période :</strong> {{ summary.absencesCount }} absence(s), {{ summary.latesCount }} retard(s)</div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Rubrique</th>
+          <th class="num">Montant ({{ settings.currency }})</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Salaire de base mensuel</td>
+          <td class="mono num">{{ formatMoney(summary.baseSalary, settings.currency) }}</td>
+        </tr>
+        <tr>
+          <td>Primes &amp; indemnités</td>
+          <td class="mono num">+ {{ formatMoney(summary.bonuses, settings.currency) }}</td>
+        </tr>
+        <tr>
+          <td>Avances sur salaire</td>
+          <td class="mono num">- {{ formatMoney(summary.advances, settings.currency) }}</td>
+        </tr>
+        <tr>
+          <td>Salaires déjà versés</td>
+          <td class="mono num">- {{ formatMoney(summary.salariesPaid, settings.currency) }}</td>
+        </tr>
+        <tr>
+          <td style="font-weight: 700;">Net restant à payer</td>
+          <td class="mono num" style="font-weight: 700;">{{ formatMoney(summary.remainingToPay, settings.currency) }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    @if(entries.length > 0)
+      <h3 style="font-size: 13.5px; margin-bottom: 8px;">Détail des versements</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Mode</th>
+            <th class="num">Montant</th>
+          </tr>
+        </thead>
+        <tbody>
+          @each(e in entries)
+            <tr>
+              <td class="mono">{{ formatDate(e.paidAt) }}</td>
+              <td>{{ payrollTypeLabels[e.type] || e.type }}</td>
+              <td>{{ paymentMethodLabels[e.method] || e.method }}</td>
+              <td class="mono num">{{ formatMoney(e.amount, settings.currency) }}</td>
+            </tr>
+          @end
+        </tbody>
+      </table>
+    @end
+
+    <div style="margin-top: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+      <div style="border: 1px dashed #a1a1aa; border-radius: 6px; padding: 10px 12px; min-height: 80px;">
+        <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: #52525b;">Signature Employeur</div>
+        <div style="font-size: 11px; color: #71717a; margin-top: 4px;">Cachet &amp; signature</div>
+      </div>
+      <div style="border: 1px dashed #a1a1aa; border-radius: 6px; padding: 10px 12px; min-height: 80px;">
+        <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: #52525b;">Signature Collaborateur</div>
+        <div style="font-size: 11px; color: #71717a; margin-top: 4px;">Date &amp; signature</div>
+      </div>
+    </div>
+  </body>
+</html>
+

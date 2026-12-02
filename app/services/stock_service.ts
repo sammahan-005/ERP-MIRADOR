@@ -22,9 +22,11 @@ export default class StockService {
     externalTrx?: TransactionClientContract
   ): Promise<StockMovement> {
     const run = async (trx: TransactionClientContract) => {
-      const product = await Product.query({ client: trx })
-        .where('id', input.productId)
-        .firstOrFail()
+      const query = Product.query({ client: trx }).where('id', input.productId)
+      if (trx.dialect.name === 'postgres') {
+        query.forUpdate()
+      }
+      const product = await query.firstOrFail()
 
       if (product.type !== 'product') {
         throw new Error(`Le produit "${product.name}" est un service et ne gère pas de stock.`)

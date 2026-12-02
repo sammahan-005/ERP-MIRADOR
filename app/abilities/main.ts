@@ -70,3 +70,17 @@ export const viewWarehouseOrders = Bouncer.ability((user: User) => {
 export const managePayments = Bouncer.ability((user: User) => {
   return user.canManagePayments
 })
+
+/**
+ * Achats fournisseurs & réceptions : admin, manager, warehouse, accountant
+ */
+export const managePurchases = Bouncer.ability((user: User) => {
+  return user.canManagePurchases
+})
+
+/**
+ * Consultation du journal d'audit : admin uniquement
+ */
+export const viewAuditLogs = Bouncer.ability((user: User) => {
+  return user.isAdmin
+})

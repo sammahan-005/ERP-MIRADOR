@@ -1,0 +1,60 @@
+@layouts.app({ title: 'Trésorerie' })
+  @page()
+    <div class="erp-header">
+      <div>
+        <h1 class="erp-header__title">Trésorerie mensuelle</h1>
+        <p class="erp-header__subtitle">
+          Encaissements clients et décaissements de paie sur les 6 derniers mois.
+        </p>
+      </div>
+      <div>
+        <a href="{{ route('finance.aging') }}" class="btn btn--secondary btn--sm">Balance âgée</a>
+      </div>
+    </div>
+
+    <div class="erp-kpis" style="margin-bottom: 24px;">
+      <div class="erp-kpi">
+        <div class="erp-kpi__label">Encaissements (6 mois)</div>
+        <div class="erp-kpi__value mono">{{ formatMoney(totalInflow, settings.currency) }}</div>
+      </div>
+      <div class="erp-kpi">
+        <div class="erp-kpi__label">Décaissements paie (6 mois)</div>
+        <div class="erp-kpi__value mono">{{ formatMoney(totalOutflow, settings.currency) }}</div>
+      </div>
+      <div class="erp-kpi">
+        <div class="erp-kpi__label">Solde net</div>
+        <div class="erp-kpi__value mono" style="{{ totalNet < 0 ? 'color: var(--danger);' : '' }}">
+          {{ formatMoney(totalNet, settings.currency) }}
+        </div>
+      </div>
+    </div>
+
+    <div class="erp-card erp-card--flush">
+      <div class="erp-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Période</th>
+              <th>Encaissements clients</th>
+              <th>Décaissements paie</th>
+              <th>Solde net</th>
+            </tr>
+          </thead>
+          <tbody>
+            @each(row in monthlyRows)
+              <tr>
+                <td class="mono" style="font-weight: 600;">{{ row.month }}</td>
+                <td class="mono">{{ formatMoney(row.inflow, settings.currency) }}</td>
+                <td class="mono">{{ formatMoney(row.outflow, settings.currency) }}</td>
+                <td class="mono" style="font-weight: 600; {{ row.net < 0 ? 'color: var(--danger);' : '' }}">
+                  {{ formatMoney(row.net, settings.currency) }}
+                </td>
+              </tr>
+            @end
+          </tbody>
+        </table>
+      </div>
+    </div>
+  @end
+@end
+

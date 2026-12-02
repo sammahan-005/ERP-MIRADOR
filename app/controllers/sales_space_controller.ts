@@ -14,20 +14,54 @@ export default class SalesSpaceController {
       ? currentUser.id
       : Number(request.input('user_id', 0))
 
-    const oppQuery = Opportunity.query()
-      .preload('party')
-      .preload('user')
-      .orderBy('updated_at', 'desc')
-    const docQuery = SalesDocument.query().preload('party').orderBy('created_at', 'desc')
-
-    if (selectedUserId > 0) {
-      oppQuery.where('user_id', selectedUserId)
-      docQuery.where('user_id', selectedUserId)
+    const baseOppQuery = () => {
+      const q = Opportunity.query()
+      if (selectedUserId > 0) q.where('user_id', selectedUserId)
+      return q
+    }
+    const baseDocQuery = () => {
+      const q = SalesDocument.query()
+      if (selectedUserId > 0) q.where('user_id', selectedUserId)
+      return q
     }
 
-    const [opportunities, documents, settings, salesUsers] = await Promise.all([
-      oppQuery,
-      docQuery,
+    const [
+      recentOpportunities,
+      recentQuotes,
+      invoiceAgg,
+      openQuotesAgg,
+      openOppsAgg,
+      stageCounts,
+      settings,
+      salesUsers,
+    ] = await Promise.all([
+      baseOppQuery().preload('party').preload('user').orderBy('updated_at', 'desc').limit(6),
+      baseDocQuery()
+        .where('doc_type', 'quote')
+        .preload('party')
+        .orderBy('created_at', 'desc')
+        .limit(6),
+      baseDocQuery()
+        .where('doc_type', 'invoice')
+        .whereNot('status', 'cancelled')
+        .sum('total_ttc as total_revenue')
+        .sum('amount_paid as total_collected')
+        .first(),
+      baseDocQuery()
+        .where('doc_type', 'quote')
+        .whereIn('status', ['draft', 'sent'])
+        .count('* as total')
+        .first(),
+      baseOppQuery()
+        .whereNotIn('stage', ['won', 'lost'])
+        .count('* as open_count')
+        .sum('estimated_amount as pipeline_value')
+        .first(),
+      baseOppQuery()
+        .whereIn('stage', ['won', 'lost'])
+        .select('stage')
+        .count('* as total')
+        .groupBy('stage'),
       CompanySetting.getSingleton(),
       currentUser.isSales
         ? Promise.resolve([])
@@ -37,17 +71,19 @@ export default class SalesSpaceController {
             .orderBy('full_name', 'asc'),
     ])
 
-    const invoices = documents.filter((d) => d.docType === 'invoice' && d.status !== 'cancelled')
-    const quotes = documents.filter((d) => d.docType === 'quote')
-    const openQuotes = quotes.filter((d) => d.status === 'draft' || d.status === 'sent')
+    const totalRevenue = Number(invoiceAgg?.$extras.total_revenue ?? 0)
+    const totalCollected = Number(invoiceAgg?.$extras.total_collected ?? 0)
+    const openQuotesCount = Number(openQuotesAgg?.$extras.total ?? 0)
+    const openOppsCount = Number(openOppsAgg?.$extras.open_count ?? 0)
+    const pipelineValue = Number(openOppsAgg?.$extras.pipeline_value ?? 0)
 
-    const totalRevenue = invoices.reduce((acc, inv) => acc + inv.totalTtc, 0)
-    const totalCollected = invoices.reduce((acc, inv) => acc + inv.amountPaid, 0)
-
-    const openOpps = opportunities.filter((o) => o.stage !== 'won' && o.stage !== 'lost')
-    const pipelineValue = openOpps.reduce((acc, o) => acc + o.estimatedAmount, 0)
-    const wonCount = opportunities.filter((o) => o.stage === 'won').length
-    const closedCount = opportunities.filter((o) => o.stage === 'won' || o.stage === 'lost').length
+    let wonCount = 0
+    let lostCount = 0
+    for (const row of stageCounts) {
+      if (row.stage === 'won') wonCount = Number(row.$extras.total ?? 0)
+      else if (row.stage === 'lost') lostCount = Number(row.$extras.total ?? 0)
+    }
+    const closedCount = wonCount + lostCount
     const conversionRate = closedCount > 0 ? Math.round((wonCount / closedCount) * 100) : 0
 
     return view.render('pages/sales_space/index', {
@@ -58,13 +94,13 @@ export default class SalesSpaceController {
       kpis: {
         totalRevenue,
         totalCollected,
-        openQuotesCount: openQuotes.length,
-        openOppsCount: openOpps.length,
+        openQuotesCount,
+        openOppsCount,
         pipelineValue,
         conversionRate,
       },
-      recentOpportunities: opportunities.slice(0, 6),
-      recentQuotes: quotes.slice(0, 6),
+      recentOpportunities,
+      recentQuotes,
     })
   }
 }

@@ -66,5 +66,76 @@
         </div>
       @end
     </div>
+
+    <div class="erp-grid erp-grid--2" style="margin-top: 24px;">
+      <div class="erp-card">
+        <h2 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">Historique &amp; relances CRM</h2>
+        @if(activities && activities.length > 0)
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            @each(act in activities)
+              <div style="border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+                <div>
+                  <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <span class="erp-badge">{{ act.typeLabel }}</span>
+                    <strong style="{{ act.completedAt ? 'text-decoration: line-through; color: var(--muted);' : '' }}">{{ act.subject }}</strong>
+                  </div>
+                  @if(act.body)
+                    <div style="font-size: 13px; color: var(--muted); margin-top: 4px; white-space: pre-line;">{{ act.body }}</div>
+                  @end
+                  <div style="font-size: 11.5px; color: var(--muted); margin-top: 4px;">
+                    {{ act.user ? (act.user.fullName || act.user.email) : '' }} · {{ formatDate(act.createdAt) }}
+                    @if(act.dueAt)
+                      · Échéance : {{ formatDate(act.dueAt) }}
+                    @end
+                  </div>
+                </div>
+                @form({ route: 'activities.toggle', params: { id: act.id }, method: 'POST' })
+                  <button type="submit" class="btn btn--secondary btn--sm">
+                    {{ act.completedAt ? 'Rouvrir' : 'Terminer' }}
+                  </button>
+                @end
+              </div>
+            @end
+          </div>
+        @else
+          <p style="color: var(--muted); font-size: 13.5px;">Aucune activité enregistrée pour ce tiers.</p>
+        @end
+      </div>
+
+      <div class="erp-card">
+        <h2 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">Nouvelle activité / relance</h2>
+        @form({ route: 'parties.activities.store', params: { partyId: party.id }, method: 'POST', class: 'form' })
+          <div class="erp-grid erp-grid--2">
+            @field.root({ name: 'type' })
+              @!field.label({ text: 'Type' })
+              <select name="type" class="input">
+                @each(t in activityTypes)
+                  <option value="{{ t }}">{{ activityTypeLabels[t] }}</option>
+                @end
+              </select>
+            @end
+
+            @field.root({ name: 'dueAt' })
+              @!field.label({ text: 'Rappel / Échéance' })
+              @!input.control({ type: 'date' })
+            @end
+          </div>
+
+          @field.root({ name: 'subject' })
+            @!field.label({ text: 'Sujet' })
+            @!input.control({ type: 'text', placeholder: 'Ex: Relance devis ou appel de suivi', required: true })
+          @end
+
+          @field.root({ name: 'body' })
+            @!field.label({ text: 'Compte-rendu' })
+            @!textarea.control({ rows: 2 })
+          @end
+
+          <div class="form__actions">
+            <button type="submit" class="btn btn--primary btn--sm">Ajouter l'activité</button>
+          </div>
+        @end
+      </div>
+    </div>
   @end
 @end
